@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#0a1128">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="주파수 분석기">
+<title>모바일 소리 분석기 — 펠릿타이저 주파수 분석</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0a1128; --bg2:#0e1836; --panel:#121f42; --panel2:#16264e;
+    --line:#26386b; --text:#e8edfb; --muted:#9fb0d8; --faint:#6f81ad;
+    --accent:#38bdf8; --accent2:#818cf8; --green:#34d399; --orange:#fbbf24; --red:#f87171;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  html{background:var(--bg)}
+  body{margin:0;background:linear-gradient(180deg,#0a1128 0%,#0c1531 55%,#0a1128 100%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-text-size-adjust:100%}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:clamp(22px,4.5vw,32px);margin:4px 0 4px;letter-spacing:-.02em}
+  h1 .v{color:var(--accent);font-family:var(--mono);font-size:.62em;vertical-align:middle}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.55}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .panel h2{font-size:15px;margin:0 0 12px;color:var(--text)}
+  .grid{display:grid;gap:12px}
+  .settings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  label.field{display:block;font-size:12.5px;color:var(--muted)}
+  label.field span{display:block;margin-bottom:6px}
+  input[type=number],select{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg2);color:var(--text);font-size:16px;font-family:var(--mono)}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .derived{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:12px;line-height:1.7}
+  .derived b{color:var(--accent);font-weight:600}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button{min-height:48px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:15px;font-weight:600;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button.primary{background:#0369a1;border-color:#0284c7;color:#fff}
+  button.danger{background:#7f1d1d;border-color:#b91c1c;color:#fff}
+  .filebtn{display:inline-flex;align-items:center;min-height:48px;padding:12px 18px;border-radius:12px;
+    border:1px dashed #3b5496;background:var(--bg2);font-size:15px;font-weight:600;cursor:pointer}
+  .filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .status{font-size:13.5px;color:var(--muted);margin-top:12px;line-height:1.6;word-break:break-all}
+  .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--faint);margin-right:7px;vertical-align:1px}
+  .status.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .verdict{border-radius:14px;padding:18px 16px;text-align:center;border:1px solid var(--line);background:var(--panel);margin-bottom:14px}
+  .verdict .big{font-size:clamp(20px,5vw,30px);font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .verdict .small{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.6}
+  .verdict.ok{border-color:#065f46;background:#0b2e2a}.verdict.ok .big{color:var(--green)}
+  .verdict.warn{border-color:#92400e;background:#33230a}.verdict.warn .big{color:var(--orange)}
+  .verdict.bad{border-color:#991b1b;background:#3a1014}.verdict.bad .big{color:var(--red)}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:5px}
+  .kpi .val{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1.15}
+  .kpi .avg{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:4px}
+  .kpi.hot7{border-color:#92600e}.kpi.hot14{border-color:#991b1b}
+  .canvashead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .canvashead h2{margin:0}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);min-height:44px;cursor:pointer;padding:4px 2px}
+  .toggle input{width:20px;height:20px;accent-color:var(--accent)}
+  canvas#spec{display:block;width:100%;height:340px;background:#081026;border:1px solid var(--line);border-radius:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid #1d2c55;font-family:var(--mono);white-space:nowrap}
+  th{color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600}
+  th:nth-child(2),td:nth-child(2){text-align:left}
+  tr.row7 td{background:rgba(251,191,36,.12);color:#fde68a;font-weight:700}
+  tr.row14 td{background:rgba(248,113,113,.13);color:#fecaca;font-weight:700}
+  tr.side td{color:var(--muted)}
+  .snrbar{display:inline-block;vertical-align:middle;width:56px;height:7px;border-radius:4px;background:#1d2c55;margin-left:8px;overflow:hidden}
+  .snrbar i{display:block;height:100%;background:var(--accent)}
+  tr.row7 .snrbar i{background:var(--orange)} tr.row14 .snrbar i{background:var(--red)}
+  .notes{font-size:13.5px;color:var(--muted);line-height:1.75}
+  .notes ul{margin:6px 0;padding-left:20px}
+  .notes b{color:var(--text)}
+  .notes .r{color:var(--red);font-weight:700}.notes .o{color:var(--orange);font-weight:700}.notes .g{color:var(--green);font-weight:700}
+  @media (max-width:560px){
+    .wrap{padding:14px 10px 34px}
+    canvas#spec{height:260px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .settings{grid-template-columns:1fr 1fr}
+    th,td{padding:8px 5px;font-size:13px}
+    .snrbar{display:none}
+    .controls button,.filebtn{flex:1 1 42%;justify-content:center;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>모바일 소리 분석기 <span class="v">V14.8 재현 · 대역 에너지 개선판 · 오프라인</span></h1>
+  <p class="sub">펠릿타이저 블레이드 통과 주파수(BPF) 하모닉의 SNR 순위를 실시간으로 분석합니다.
+  각 성분은 피크 한 점이 아니라 헌팅 범위 안의 <b>대역 에너지 합산</b>으로 측정하므로, RPM 헌팅으로 피크가 넓게 퍼져도 값이 안정적으로 유지됩니다.
+  이 페이지는 외부 라이브러리·네트워크 요청 없이 동작하므로, 파일로 저장해 인터넷이 없는 현장에서도 그대로 사용할 수 있습니다.</p>
+
+  <section class="panel" aria-label="측정 설정">
+    <h2>측정 설정</h2>
+    <div class="grid settings">
+      <label class="field"><span>RPM (블레이드 회전수)</span>
+        <input type="number" id="rpm" value="1500" min="1" step="10" inputmode="decimal"></label>
+      <label class="field"><span>블레이드 수</span>
+        <input type="number" id="blades" value="20" min="1" step="1" inputmode="numeric"></label>
+      <label class="field"><span>FFT 크기</span>
+        <select id="fft">
+          <option value="4096">4096</option>
+          <option value="8192" selected>8192</option>
+          <option value="16384">16384</option>
+        </select></label>
+      <label class="field"><span>최대 표시 주파수</span>
+        <select id="maxfreq">
+          <option value="auto" selected>14×BPF 자동</option>
+          <option value="1000">1,000 Hz</option>
+          <option value="5000">5,000 Hz</option>
+          <option value="10000">10,000 Hz</option>
+          <option value="15000">15,000 Hz</option>
+        </select></label>
+      <label class="field"><span>RPM 헌팅 보상 비율</span>
+        <input type="number" id="hunting" value="0.03" min="0" max="0.5" step="0.005" inputmode="decimal"></label>
+    </div>
+    <div class="derived" id="derived"></div>
+  </section>
+
+  <section class="panel" aria-label="입력">
+    <h2>입력 선택</h2>
+    <div class="controls">
+      <button type="button" class="primary" id="btnMic">🎙 마이크 실시간 분석</button>
+      <label class="filebtn">🎧 오디오 파일 분석
+        <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.webm">
+      </label>
+      <button type="button" class="danger" id="btnStop" disabled>■ 중지 · 최종 판정</button>
+      <button type="button" id="btnSave">⬇ 오프라인 파일로 저장</button>
+    </div>
+    <div class="status" id="status"><span class="dot"></span>대기 중 — 마이크를 켜거나 녹음 파일을 선택하세요. 파일은 반복 재생되며 분석되고, 스피커로는 소리가 나지 않습니다.</div>
+  </section>
+
+  <div class="verdict" id="verdict" role="status" aria-live="polite">
+    <div class="big" id="verdictBig">측정 대기 중</div>
+    <div class="small" id="verdictSmall">분석을 시작하면 7×BPF·14×BPF 순위와 SNR로 실시간 판정합니다.</div>
+  </div>
+
+  <section class="panel" aria-label="핵심 지표">
+    <div class="grid kpis">
+      <div class="kpi hot7"><div class="k">7×BPF SNR / 순위</div><div class="val" id="k7">—</div><div class="avg" id="k7avg">평균 —</div></div>
+      <div class="kpi hot14"><div class="k">14×BPF SNR / 순위</div><div class="val" id="k14">—</div><div class="avg" id="k14avg">평균 —</div></div>
+      <div class="kpi"><div class="k">최대 SNR (BPF 성분 중)</div><div class="val" id="kMaxSnr">—</div><div class="avg" id="kMaxComp">—</div></div>
+      <div class="kpi"><div class="k">최대 주파수 (피크 실측)</div><div class="val" id="kMaxFreq">—</div><div class="avg" id="kMaxFreqSub">—</div></div>
+      <div class="kpi"><div class="k">BPF 기본 주파수</div><div class="val" id="kBpf">—</div><div class="avg" id="kRsf">—</div></div>
+      <div class="kpi"><div class="k">14×/7× 에너지 비율 (접촉 단단함)</div><div class="val" id="kRatio">—</div><div class="avg" id="kRatioAvg">평균 —</div><canvas id="ratioTrend" height="36" style="display:block;width:100%;height:36px;margin-top:6px" aria-label="14×/7× 비율 최근 추세"></canvas></div>
+      <div class="kpi"><div class="k">측정 시간</div><div class="val" id="kTime">00:00</div><div class="avg" id="kFrames">샘플 0회</div></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="스펙트럼">
+    <div class="canvashead">
+      <h2>주파수 스펙트럼</h2>
+      <label class="toggle"><input type="checkbox" id="bands" checked> 대역 음영 표시</label>
+    </div>
+    <canvas id="spec" aria-label="실시간 주파수 스펙트럼 그래프"></canvas>
+    <div class="legend">
+      <span><i style="background:rgba(56,189,248,.35)"></i>캐비테이션 300~2,000Hz</span>
+      <span><i style="background:rgba(251,191,36,.4)"></i>접촉 시그니처 4,000~5,000Hz</span>
+      <span><i style="background:rgba(248,113,113,.3)"></i>5kHz 이상</span>
+      <span>세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: 7× / 14×BPF</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="고조파 표">
+    <h2>성분별 SNR (BPF 1×~14× 순위)</h2>
+    <table>
+      <thead><tr><th>순위</th><th>성분</th><th>목표 Hz</th><th>실측 Hz</th><th>대역 레벨 dB</th><th>SNR dB</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="panel notes" aria-label="판정 기준 안내">
+    <h2 style="color:var(--text)">판정 기준</h2>
+    <ul>
+      <li><span class="r">위험 (Rank 3)</span> — 14×BPF 순위 1위이고 SNR &gt; 15dB (14×BPF 과부하). 측정 종료 시 평균 14× 순위 &lt; 2.0이면 최종 위험.</li>
+      <li><span class="o">주의 (Rank 2)</span> — 7×BPF 1위이고 SNR &gt; 10dB (부하 증가), 또는 14×BPF 1위. 종료 시 평균 7× 순위 &lt; 1.5이면 최종 주의.</li>
+      <li><span class="g">정상 (Rank 1)</span> — 7×BPF가 지배하거나 그 외 부하 안정 상태.</li>
+      <li>7배 하모닉은 블레이드–다이플레이트 접촉 피크입니다 (대략 3,000/6,000Hz 부근에서 관찰). 14×BPF가 강해지면 과부하 신호로 봅니다.</li>
+      <li>측정 방식 (개선판): 각 성분의 목표 주파수 ±헌팅 비율(최소 ±3빈) 범위 안의 <b>파워를 합산한 대역 에너지</b>를 대표값으로 씁니다. RPM 헌팅으로 피크가 넓게 퍼져도 총량이 유지되어 값이 안정적입니다. 노이즈는 대역 양옆 구간 파워의 중앙값으로 추정하고, 대역 안 노이즈 몫을 빼고 신호 에너지를 구합니다. SNR = 신호 에너지 ÷ 빈당 노이즈 파워입니다.</li>
+      <li><b>14×/7× 에너지 비율</b>은 접촉이 단단할수록 커지는 지표입니다. 1보다 크면(0dB 초과) 14×가 7×보다 강한 상태입니다.</li>
+      <li>주의: 대역 에너지 + float 데이터 기준이라 SNR 수치가 기존 피크 높이 방식보다 크게 나올 수 있습니다. 순위 기반 최종 판정은 그대로지만, 실시간 위험/주의의 SNR 임계값(15dB/10dB)은 현장에서 한 번 재확인하는 것이 좋습니다.</li>
+      <li>마이크는 브라우저 보안 정책상 <b>https 또는 localhost</b>에서만 허용될 수 있습니다. 오디오 파일 분석은 오프라인 파일에서도 그대로 동작합니다.</li>
+      <li>오프라인 사용: 위 <b>“오프라인 파일로 저장”</b> 버튼으로 이 페이지를 단일 HTML 파일로 내려받아, 인터넷 없이 열어 사용하세요.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var els = { rpm:$("rpm"), blades:$("blades"), fft:$("fft"), maxfreq:$("maxfreq"), hunting:$("hunting"),
+    derived:$("derived"), status:$("status"), verdict:$("verdict"), vBig:$("verdictBig"), vSmall:$("verdictSmall"),
+    k7:$("k7"), k7avg:$("k7avg"), k14:$("k14"), k14avg:$("k14avg"), kMaxSnr:$("kMaxSnr"), kMaxComp:$("kMaxComp"),
+    kMaxFreq:$("kMaxFreq"), kMaxFreqSub:$("kMaxFreqSub"), kBpf:$("kBpf"), kRsf:$("kRsf"), kTime:$("kTime"),
+    kRatio:$("kRatio"), kRatioAvg:$("kRatioAvg"), ratioTrend:$("ratioTrend"),
+    kFrames:$("kFrames"), tbody:$("tbody"), bands:$("bands"), canvas:$("spec"),
+    btnMic:$("btnMic"), btnStop:$("btnStop"), btnSave:$("btnSave"), file:$("file") };
+
+  var ctx=null, analyser=null, freqData=null, source=null, stream=null, rafId=null;
+  var running=false, mode=null, startAt=0, elapsedBefore=0, fileName="";
+  var acc=null; // {n, rank7, rank14, snr7, snr14, ratioDb}
+  var ratioHist=[]; // {t, db} 최근 14×/7× 비율 추세
+  var lastRatioPush=0;
+  var lastRows=null;
+
+  function settings(){
+    var rpm=Math.max(1, parseFloat(els.rpm.value)||1500);
+    var blades=Math.max(1, Math.round(parseFloat(els.blades.value)||20));
+    var hunting=Math.min(0.5, Math.max(0, parseFloat(els.hunting.value)||0));
+    var rsf=rpm/60, bpf=rsf*blades;
+    var maxF = els.maxfreq.value==="auto" ? bpf*14 : parseFloat(els.maxfreq.value);
+    return {rpm:rpm, blades:blades, hunting:hunting, rsf:rsf, bpf:bpf, maxF:maxF,
+            fft:parseInt(els.fft.value,10)||8192};
+  }
+  function fmt(n,d){ return n.toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function mmss(ms){ var s=Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+
+  function components(s){
+    var list=[], i;
+    for(i=1;i<=5;i++) list.push({label:i+"×RSF", freq:s.rsf*i, kind:"rsf"});
+    for(i=1;i<=14;i++) list.push({label:i+"×BPF", freq:s.bpf*i, kind:"bpf", mult:i});
+    list.push({label:"BPF−1×RSF", freq:s.bpf-s.rsf, kind:"side"});
+    list.push({label:"BPF+1×RSF", freq:s.bpf+s.rsf, kind:"side"});
+    return list;
+  }
+
+  function renderDerived(){
+    var s=settings();
+    els.derived.innerHTML = "RSF <b>"+fmt(s.rsf,2)+" Hz</b> · BPF <b>"+fmt(s.bpf,1)+" Hz</b> · 7×BPF <b>"+fmt(s.bpf*7,0)+" Hz</b> · 14×BPF <b>"+fmt(s.bpf*14,0)+" Hz</b> · 표시 상한 <b>"+fmt(s.maxF,0)+" Hz</b>";
+    els.kBpf.textContent = fmt(s.bpf,1)+" Hz";
+    els.kRsf.textContent = "RSF "+fmt(s.rsf,2)+" Hz";
+    if(!running) drawSpectrum(null, s);
+  }
+
+  function setStatus(msg, live){
+    els.status.className = "status"+(live?" live":"");
+    els.status.innerHTML = '<span class="dot"></span>'+msg;
+  }
+  function setVerdict(cls, big, small){
+    els.verdict.className = "verdict "+cls;
+    els.vBig.textContent = big;
+    els.vSmall.textContent = small;
+  }
+
+  function ensureContext(){
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) throw new Error("이 브라우저는 Web Audio를 지원하지 않습니다.");
+      ctx = new AC();
+    }
+    if(ctx.state==="suspended") ctx.resume();
+    if(!analyser){
+      analyser = ctx.createAnalyser();
+      analyser.smoothingTimeConstant = 0;
+    }
+    analyser.fftSize = settings().fft;
+    freqData = new Float32Array(analyser.frequencyBinCount); // dBFS float 데이터
+    return ctx;
+  }
+
+  function resetAcc(){ acc={n:0,rank7:0,rank14:0,snr7:0,snr14:0,ratioDb:0}; ratioHist=[]; lastRatioPush=0; }
+
+  function begin(m, label){
+    mode=m; running=true; startAt=performance.now(); elapsedBefore=0; resetAcc();
+    els.btnStop.disabled=false; els.btnMic.disabled=true;
+    setStatus(label, true);
+    cancelAnimationFrame(rafId);
+    loop();
+  }
+
+  function stopSource(){
+    if(source){ try{source.disconnect();}catch(e){} if(source.stop){try{source.stop();}catch(e){}} source=null; }
+    if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+  }
+
+  // 대역 에너지 합산 방식:
+  // - 각 성분의 헌팅 범위 안 파워를 합산해 대표값으로 사용 (피크가 퍼져도 총량 유지)
+  // - 노이즈는 대역 양옆 구간의 빈당 파워 중앙값으로 추정 (인접 하모닉 누설에 강함)
+  // - 신호 에너지 = 대역 파워 − (빈 수 × 빈당 노이즈), SNR = 신호 에너지 ÷ 빈당 노이즈
+  function analyze(s){
+    analyser.getFloatFrequencyData(freqData); // dBFS
+    var binHz = ctx.sampleRate / analyser.fftSize;
+    var N = freqData.length;
+    var pow = new Float64Array(N);
+    for(var i=0;i<N;i++){
+      var db = freqData[i];
+      pow[i] = isFinite(db) ? Math.pow(10, db/10) : 0;
+    }
+    var rows = components(s).map(function(c){
+      var center = c.freq/binHz;
+      var half = Math.max(3, Math.round(c.freq*s.hunting/binHz));
+      var lo=Math.max(0,Math.floor(center-half)), hi=Math.min(N-1,Math.ceil(center+half));
+      var peakBin=lo, peakDb=-Infinity, bandPow=0, i;
+      for(i=lo;i<=hi;i++){
+        bandPow += pow[i];
+        if(freqData[i]>peakDb){ peakDb=freqData[i]; peakBin=i; }
+      }
+      var nBins = hi-lo+1;
+      // 양옆 노이즈 구간 (대역 폭에 비례, 최소 12빈)
+      var sideW = Math.max(12, Math.ceil(half*0.75));
+      var side=[];
+      for(i=lo-sideW;i<lo;i++) if(i>=0) side.push(pow[i]);
+      for(i=hi+1;i<=hi+sideW;i++) if(i<N) side.push(pow[i]);
+      side.sort(function(a,b){return a-b;});
+      var noisePerBin = side.length ? side[Math.floor(side.length/2)] : 0;
+      var sigPow = Math.max(bandPow - nBins*noisePerBin, 1e-12);
+      var bandDb = 10*Math.log10(sigPow);
+      var snr = noisePerBin>0 ? 10*Math.log10(sigPow/noisePerBin) : 0;
+      return {label:c.label, kind:c.kind, mult:c.mult||0, target:c.freq,
+              actual:peakBin*binHz, peakDb:peakDb, bandDb:bandDb, sigPow:sigPow,
+              noiseDb:noisePerBin>0?10*Math.log10(noisePerBin):-Infinity,
+              snr:snr, rank:null};
+    });
+    var bpfRows = rows.filter(function(r){return r.kind==="bpf";})
+                      .sort(function(a,b){return b.snr-a.snr;});
+    bpfRows.forEach(function(r,i){ r.rank=i+1; });
+    return {rows:rows, bpfRows:bpfRows, binHz:binHz};
+  }
+
+  function judge(r7, r14){
+    if(r14.rank===1 && r14.snr>15) return {cls:"bad", big:"위험 (Rank 3) — 14×BPF 과부하"};
+    if(r7.rank===1 && r7.snr>10)   return {cls:"warn", big:"주의 (Rank 2) — 7×BPF 부하 증가"};
+    if(r14.rank===1)               return {cls:"warn", big:"주의 (Rank 2) — 14×BPF 1위"};
+    if(r7.rank===1)                return {cls:"ok", big:"정상 (Rank 1) — 7×BPF 지배"};
+    return {cls:"ok", big:"정상 (Rank 1) — 부하 안정"};
+  }
+
+  function render(res, s){
+    var byMult={}; res.bpfRows.forEach(function(r){byMult[r.mult]=r;});
+    var r7=byMult[7], r14=byMult[14], top=res.bpfRows[0];
+    acc.n++; acc.rank7+=r7.rank; acc.rank14+=r14.rank; acc.snr7+=r7.snr; acc.snr14+=r14.snr;
+    var ratioDb = r14.bandDb - r7.bandDb; // 14×/7× 에너지 비율 (dB)
+    acc.ratioDb += ratioDb;
+    els.kRatio.textContent = fmt(Math.pow(10,ratioDb/10),2)+"× ("+(ratioDb>=0?"+":"")+fmt(ratioDb,1)+" dB)";
+    els.kRatioAvg.textContent = "평균 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× ("+((acc.ratioDb/acc.n)>=0?"+":"")+fmt(acc.ratioDb/acc.n,1)+" dB) · 1× 초과 시 14× 우세";
+    var nowMs = performance.now();
+    if(nowMs-lastRatioPush>=250){
+      lastRatioPush=nowMs;
+      ratioHist.push(ratioDb);
+      if(ratioHist.length>120) ratioHist.shift(); // 최근 약 30초
+      drawRatioTrend();
+    }
+    els.k7.textContent = fmt(r7.snr,1)+" dB · "+r7.rank+"위";
+    els.k14.textContent = fmt(r14.snr,1)+" dB · "+r14.rank+"위";
+    els.k7avg.textContent = "평균 "+fmt(acc.snr7/acc.n,1)+" dB · 평균 순위 "+fmt(acc.rank7/acc.n,2);
+    els.k14avg.textContent = "평균 "+fmt(acc.snr14/acc.n,1)+" dB · 평균 순위 "+fmt(acc.rank14/acc.n,2);
+    els.kMaxSnr.textContent = fmt(top.snr,1)+" dB";
+    els.kMaxComp.textContent = top.label+" 성분";
+    els.kMaxFreq.textContent = fmt(top.actual,0)+" Hz";
+    els.kMaxFreqSub.textContent = top.label+" 목표 "+fmt(top.target,0)+" Hz";
+    els.kTime.textContent = mmss(elapsedBefore + (performance.now()-startAt));
+    els.kFrames.textContent = "샘플 "+acc.n.toLocaleString("ko-KR")+"회";
+    var j=judge(r7,r14);
+    setVerdict(j.cls, j.big,
+      "7×BPF "+fmt(r7.snr,1)+"dB ("+r7.rank+"위) · 14×BPF "+fmt(r14.snr,1)+"dB ("+r14.rank+"위) · BPF "+fmt(s.bpf,1)+"Hz");
+    // 표: BPF 순위순 + RSF/측대역
+    var ordered = res.bpfRows.concat(res.rows.filter(function(r){return r.kind!=="bpf";}));
+    var html="";
+    ordered.forEach(function(r){
+      var cls = r.mult===7?"row7":(r.mult===14?"row14":(r.kind!=="bpf"?"side":""));
+      var bar = Math.max(0,Math.min(100,(r.snr/30)*100));
+      html += '<tr class="'+cls+'"><td>'+(r.rank||"—")+'</td><td>'+r.label+'</td><td>'+fmt(r.target,1)+
+              '</td><td>'+fmt(r.actual,1)+'</td><td>'+fmt(r.bandDb,1)+'</td><td>'+fmt(r.snr,2)+
+              '<span class="snrbar"><i style="width:'+bar.toFixed(0)+'%"></i></span></td></tr>';
+    });
+    els.tbody.innerHTML = html;
+    lastRows = res;
+  }
+
+  function drawRatioTrend(){
+    var cv=els.ratioTrend; if(!cv) return;
+    var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+    if(!W||!H) return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=W*dpr; cv.height=H*dpr; }
+    var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,W,H);
+    var range=15; // ±15dB 표시
+    var y=function(db){ return H/2 - (Math.max(-range,Math.min(range,db))/range)*(H/2-3); };
+    g.strokeStyle="rgba(111,129,173,0.5)"; g.lineWidth=1;
+    g.beginPath(); g.moveTo(0,y(0)); g.lineTo(W,y(0)); g.stroke(); // 1× 기준선
+    if(ratioHist.length<2) return;
+    g.beginPath();
+    ratioHist.forEach(function(db,i){
+      var px=W*i/119, py=y(db);
+      i===0?g.moveTo(px,py):g.lineTo(px,py);
+    });
+    g.strokeStyle="#fbbf24"; g.lineWidth=1.8; g.stroke();
+  }
+
+  function drawSpectrum(res, s){
+    var cv=els.canvas, dpr=window.devicePixelRatio||1;
+    var W=cv.clientWidth, H=cv.clientHeight;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=W*dpr; cv.height=H*dpr; }
+    var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,W,H);
+    var padL=8,padR=8,padT=22,padB=26, plotW=W-padL-padR, plotH=H-padT-padB;
+    var nyq = ctx? ctx.sampleRate/2 : 24000;
+    var maxF = Math.min(s.maxF, nyq);
+    var x=function(f){return padL+plotW*Math.min(f,maxF)/maxF;};
+    var DB_MIN=-100, DB_MAX=-20; // float dBFS 표시 범위
+    var y=function(db){ var v=Math.max(DB_MIN,Math.min(DB_MAX,db)); return padT+plotH*(1-(v-DB_MIN)/(DB_MAX-DB_MIN)); };
+    // 대역 음영
+    if(els.bands.checked){
+      var bands=[[300,2000,"rgba(56,189,248,0.13)","캐비테이션"],[4000,5000,"rgba(251,191,36,0.16)","시그니처"],[5000,maxF,"rgba(248,113,113,0.10)","5kHz+"]];
+      g.font="11px sans-serif"; g.textAlign="center";
+      bands.forEach(function(b){
+        if(b[0]>=maxF) return;
+        g.fillStyle=b[2]; g.fillRect(x(b[0]),padT,x(Math.min(b[1],maxF))-x(b[0]),plotH);
+        if(x(Math.min(b[1],maxF))-x(b[0])>52){ g.fillStyle="rgba(232,237,251,0.75)"; g.fillText(b[3],(x(b[0])+x(Math.min(b[1],maxF)))/2,padT+13); }
+      });
+    }
+    // 그리드 + 축
+    g.strokeStyle="rgba(111,129,173,0.25)"; g.fillStyle="#6f81ad"; g.font="11px ui-monospace,monospace"; g.lineWidth=1;
+    for(var i=0;i<=4;i++){
+      var f=maxF*i/4, gx=x(f);
+      g.beginPath(); g.moveTo(gx,padT); g.lineTo(gx,padT+plotH); g.stroke();
+      g.textAlign=i===0?"left":(i===4?"right":"center");
+      g.fillText(fmt(f,0)+"Hz",gx,H-8);
+    }
+    [-100,-80,-60,-40,-20].forEach(function(db){
+      g.beginPath(); g.moveTo(padL,y(db)); g.lineTo(padL+plotW,y(db)); g.stroke();
+    });
+    // 스펙트럼 곡선
+    if(res && freqData && ctx){
+      var binHz=ctx.sampleRate/analyser.fftSize;
+      var maxBin=Math.min(freqData.length-1, Math.floor(maxF/binHz));
+      g.beginPath(); g.moveTo(padL,y(DB_MIN));
+      for(var b=0;b<=maxBin;b++){ g.lineTo(x(b*binHz), y(freqData[b])); }
+      g.lineTo(x(maxBin*binHz),y(DB_MIN)); g.closePath();
+      g.fillStyle="rgba(56,189,248,0.18)"; g.fill();
+      g.beginPath();
+      for(var b2=0;b2<=maxBin;b2++){ var px=x(b2*binHz),py=y(freqData[b2]); b2===0?g.moveTo(px,py):g.lineTo(px,py); }
+      g.strokeStyle="#38bdf8"; g.lineWidth=1.6; g.stroke();
+    } else {
+      g.fillStyle="#6f81ad"; g.font="13px sans-serif"; g.textAlign="center";
+      g.fillText("분석을 시작하면 스펙트럼이 표시됩니다", W/2, padT+plotH/2);
+    }
+    // 성분 세로선
+    components(s).forEach(function(c){
+      if(c.freq>maxF) return;
+      var cx=x(c.freq), hot=(c.mult===7||c.mult===14);
+      g.beginPath();
+      g.setLineDash(c.kind==="bpf"?[]:[4,4]);
+      g.strokeStyle = c.mult===14?"rgba(248,113,113,0.95)":(c.mult===7?"rgba(251,191,36,0.95)":
+                      (c.kind==="bpf"?"rgba(129,140,248,0.55)":"rgba(159,176,216,0.45)"));
+      g.lineWidth = hot?2.2:1;
+      g.moveTo(cx,padT); g.lineTo(cx,padT+plotH); g.stroke();
+      g.setLineDash([]);
+      if(hot){
+        g.fillStyle=c.mult===14?"#f87171":"#fbbf24"; g.font="bold 12px sans-serif"; g.textAlign="center";
+        g.fillText(c.label, Math.max(30,Math.min(W-30,cx)), padT-7);
+      }
+    });
+  }
+
+  function loop(){
+    if(!running) return;
+    var s=settings();
+    if(analyser.fftSize!==s.fft){ analyser.fftSize=s.fft; freqData=new Float32Array(analyser.frequencyBinCount); }
+    var res=analyze(s);
+    render(res,s);
+    drawSpectrum(res,s);
+    rafId=requestAnimationFrame(loop);
+  }
+
+  function finalJudge(){
+    if(!acc || acc.n===0){
+      setVerdict("","측정 데이터 없음","분석을 먼저 실행한 뒤 중지하세요.");
+      return;
+    }
+    var avg7=acc.rank7/acc.n, avg14=acc.rank14/acc.n;
+    var detail="평균 7× 순위 "+fmt(avg7,2)+" · 평균 14× 순위 "+fmt(avg14,2)+
+               " · 평균 7× SNR "+fmt(acc.snr7/acc.n,1)+"dB · 평균 14× SNR "+fmt(acc.snr14/acc.n,1)+"dB"+
+               " · 평균 14×/7× 비율 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× · 측정 "+els.kTime.textContent;
+    if(avg14<2.0)      setVerdict("bad","최종 판정: 위험 (Rank 3) — 14×BPF 과부하", detail);
+    else if(avg7<1.5)  setVerdict("warn","최종 판정: 주의 (Rank 2) — 7×BPF 부하 증가", detail);
+    else               setVerdict("ok","최종 판정: 정상 (Rank 1) — 부하 안정", detail);
+  }
+
+  els.btnMic.addEventListener("click", function(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setStatus("이 환경에서는 마이크를 사용할 수 없습니다. 마이크는 https 또는 localhost에서만 허용될 수 있습니다. 오디오 파일 분석을 이용하세요.", false);
+      return;
+    }
+    els.btnMic.disabled=true;
+    setStatus("마이크 권한을 요청 중…", false);
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+    .then(function(st){
+      ensureContext(); stopSource(); stream=st;
+      source=ctx.createMediaStreamSource(st);
+      source.connect(analyser);
+      begin("mic","마이크 실시간 분석 중 — 에코 제거·노이즈 억제·자동 게인 모두 꺼짐");
+    }).catch(function(err){
+      els.btnMic.disabled=false;
+      setStatus("마이크를 열지 못했습니다 ("+(err&&err.name?err.name:err)+"). https/localhost 환경인지, 권한을 허용했는지 확인하세요. 파일 분석은 오프라인에서도 가능합니다.", false);
+    });
+  });
+
+  els.file.addEventListener("change", function(){
+    var f=els.file.files && els.file.files[0];
+    if(!f) return;
+    fileName=f.name;
+    setStatus("파일 디코딩 중: "+fileName, false);
+    f.arrayBuffer().then(function(buf){
+      ensureContext();
+      return ctx.decodeAudioData(buf);
+    }).then(function(audioBuf){
+      stopSource();
+      source=ctx.createBufferSource();
+      source.buffer=audioBuf; source.loop=true;
+      source.connect(analyser); // 스피커(destination)로는 연결하지 않음
+      source.start();
+      begin("file","파일 분석 중 (반복 재생, 무음): "+fileName+" · 길이 "+fmt(audioBuf.duration,1)+"초 · 샘플레이트 "+audioBuf.sampleRate+"Hz");
+    }).catch(function(err){
+      setStatus("파일을 디코딩하지 못했습니다: "+fileName+" ("+(err&&err.message?err.message:err)+")", false);
+    });
+    els.file.value="";
+  });
+
+  els.btnStop.addEventListener("click", function(){
+    if(!running) return;
+    running=false; cancelAnimationFrame(rafId);
+    elapsedBefore += performance.now()-startAt;
+    els.kTime.textContent=mmss(elapsedBefore);
+    stopSource();
+    els.btnStop.disabled=true; els.btnMic.disabled=false;
+    setStatus("측정 종료"+(mode==="file"&&fileName?" — "+fileName:"")+" · 총 "+mmss(elapsedBefore), false);
+    finalJudge();
+  });
+
+  els.btnSave.addEventListener("click", function(){
+    var html="<!doctype html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="pelletizer-frequency-analyzer-offline.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    setStatus("오프라인 HTML 파일을 저장했습니다. 인터넷 없이 파일을 열어 사용할 수 있습니다 (마이크는 https/localhost 제한이 있을 수 있고, 파일 분석은 오프라인 가능).", running);
+  });
+
+  ["rpm","blades","fft","maxfreq","hunting"].forEach(function(id){
+    $(id).addEventListener("input", renderDerived);
+    $(id).addEventListener("change", renderDerived);
+  });
+  els.bands.addEventListener("change", function(){ if(!running) drawSpectrum(null, settings()); });
+  window.addEventListener("resize", function(){ if(!running) drawSpectrum(null, settings()); });
+
+  // 초기 표 (목표 주파수 미리보기)
+  (function initTable(){
+    var s=settings(), html="";
+    components(s).forEach(function(c){
+      var cls=c.mult===7?"row7":(c.mult===14?"row14":(c.kind!=="bpf"?"side":""));
+      html+='<tr class="'+cls+'"><td>—</td><td>'+c.label+'</td><td>'+fmt(c.freq,1)+'</td><td>—</td><td>—</td><td>—</td></tr>';
+    });
+    els.tbody.innerHTML=html;
+  })();
+  renderDerived();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (e) {
+      console.warn('Service worker registration failed:', e);
+    });
+  });
+}
+</script>
+</body>
+</html>
