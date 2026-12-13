@@ -86,6 +86,15 @@
   .notes ul{margin:6px 0;padding-left:20px}
   .notes b{color:var(--text)}
   .notes .r{color:var(--red);font-weight:700}.notes .o{color:var(--orange);font-weight:700}.notes .g{color:var(--green);font-weight:700}
+  .alert{display:none;border-radius:12px;padding:13px 16px;margin-bottom:14px;font-size:15px;font-weight:700;line-height:1.55;border:1px solid}
+  .alert.show{display:block}
+  .alert.wear{border-color:#92400e;background:#33230a;color:#fde68a}
+  .alert.level{border-color:#991b1b;background:#3a1014;color:#fecaca}
+  .alert small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:3px}
+  .baselineinfo{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:12px;line-height:1.7}
+  .baselineinfo b{color:var(--accent);font-weight:600}
+  .kpi .warntext{color:var(--orange);font-weight:700}
+  .kpi .badtext{color:var(--red);font-weight:700}
   @media (max-width:560px){
     .wrap{padding:14px 10px 34px}
     canvas#spec{height:260px}
@@ -144,6 +153,26 @@
     <div class="status" id="status"><span class="dot"></span>대기 중 — 마이크를 켜거나 녹음 파일을 선택하세요. 파일은 반복 재생되며 분석되고, 스피커로는 소리가 나지 않습니다.</div>
   </section>
 
+  <section class="panel" aria-label="판정 기준 조정과 정상 기준선">
+    <h2>판정 기준 조정 · 정상 기준선</h2>
+    <div class="grid settings">
+      <label class="field"><span>위험 임계값 — 14×BPF SNR (dB)</span>
+        <input type="number" id="thrDanger" value="15" min="0" max="80" step="1" inputmode="decimal"></label>
+      <label class="field"><span>주의 임계값 — 7×BPF SNR (dB)</span>
+        <input type="number" id="thrWarn" value="10" min="0" max="80" step="1" inputmode="decimal"></label>
+      <label class="field"><span>마모 하한 — 기준선 대비 하락 (dB)</span>
+        <input type="number" id="wearDrop" value="6" min="1" max="30" step="1" inputmode="decimal"></label>
+    </div>
+    <div class="controls" style="margin-top:12px">
+      <button type="button" id="btnBaseline">📌 정상 기준선 저장</button>
+      <button type="button" id="btnBaselineClear">기준선 삭제</button>
+    </div>
+    <div class="baselineinfo" id="baselineInfo">기준선 없음 — 정상 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때의 평균 7×/14× SNR·대역 레벨이 저장됩니다. 기준선이 없으면 마모·접촉 약화 하한 판정은 비활성입니다.</div>
+  </section>
+
+  <div class="alert wear" id="wearAlert" role="alert"></div>
+  <div class="alert level" id="levelAlert" role="alert"></div>
+
   <div class="verdict" id="verdict" role="status" aria-live="polite">
     <div class="big" id="verdictBig">측정 대기 중</div>
     <div class="small" id="verdictSmall">분석을 시작하면 7×BPF·14×BPF 순위와 SNR로 실시간 판정합니다.</div>
@@ -157,6 +186,7 @@
       <div class="kpi"><div class="k">최대 주파수 (피크 실측)</div><div class="val" id="kMaxFreq">—</div><div class="avg" id="kMaxFreqSub">—</div></div>
       <div class="kpi"><div class="k">BPF 기본 주파수</div><div class="val" id="kBpf">—</div><div class="avg" id="kRsf">—</div></div>
       <div class="kpi"><div class="k">14×/7× 에너지 비율 (접촉 단단함)</div><div class="val" id="kRatio">—</div><div class="avg" id="kRatioAvg">평균 —</div><canvas id="ratioTrend" height="36" style="display:block;width:100%;height:36px;margin-top:6px" aria-label="14×/7× 비율 최근 추세"></canvas></div>
+      <div class="kpi"><div class="k">입력 레벨 (RMS / 피크 dBFS)</div><div class="val" id="kLevel">—</div><div class="avg" id="kLevelSub">마이크·파일 입력 레벨</div></div>
       <div class="kpi"><div class="k">측정 시간</div><div class="val" id="kTime">00:00</div><div class="avg" id="kFrames">샘플 0회</div></div>
     </div>
   </section>
@@ -186,13 +216,15 @@
   <section class="panel notes" aria-label="판정 기준 안내">
     <h2 style="color:var(--text)">판정 기준</h2>
     <ul>
-      <li><span class="r">위험 (Rank 3)</span> — 14×BPF 순위 1위이고 SNR &gt; 15dB (14×BPF 과부하). 측정 종료 시 평균 14× 순위 &lt; 2.0이면 최종 위험.</li>
-      <li><span class="o">주의 (Rank 2)</span> — 7×BPF 1위이고 SNR &gt; 10dB (부하 증가), 또는 14×BPF 1위. 종료 시 평균 7× 순위 &lt; 1.5이면 최종 주의.</li>
+      <li><span class="r">위험 (Rank 3)</span> — 14×BPF 순위 1위이고 SNR이 위험 임계값(기본 15dB, 위에서 조정 가능)을 초과 (14×BPF 과부하). 측정 종료 시 평균 14× 순위 &lt; 2.0이면 최종 위험.</li>
+      <li><span class="o">주의 (Rank 2)</span> — 7×BPF 1위이고 SNR이 주의 임계값(기본 10dB, 위에서 조정 가능)을 초과 (부하 증가), 또는 14×BPF 1위. 종료 시 평균 7× 순위 &lt; 1.5이면 최종 주의.</li>
+      <li><b>정상 기준선과 마모 하한 판정</b>: 정상 운전 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때까지의 평균 7×/14× SNR과 대역 레벨이 이 기기에 저장됩니다. 이후 측정에서 7×와 14× 대역 레벨이 모두 기준선보다 하한값(기본 −6dB, 조정 가능) 이상 낮아진 상태가 10초 이상 지속되면 “접촉 약화·마모 의심” 경고를 표시합니다. 순간적인 하락에는 반응하지 않습니다. 기준선이 없으면 이 판정은 비활성입니다. RPM·블레이드 수·측정 위치가 기준선 저장 때와 다르면 비교가 왜곡되므로 같은 조건에서 저장·측정하세요.</li>
+      <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 마이크 포화(클리핑)로 값이 왜곡될 수 있어 경고를 표시합니다. RMS가 −60dBFS 미만으로 계속 낮으면 신호가 약해 SNR이 불안정하므로 가까이 대세요.</li>
       <li><span class="g">정상 (Rank 1)</span> — 7×BPF가 지배하거나 그 외 부하 안정 상태.</li>
       <li>7배 하모닉은 블레이드–다이플레이트 접촉 피크입니다 (대략 3,000/6,000Hz 부근에서 관찰). 14×BPF가 강해지면 과부하 신호로 봅니다.</li>
       <li>측정 방식 (개선판): 각 성분의 목표 주파수 ±헌팅 비율(최소 ±3빈) 범위 안의 <b>파워를 합산한 대역 에너지</b>를 대표값으로 씁니다. RPM 헌팅으로 피크가 넓게 퍼져도 총량이 유지되어 값이 안정적입니다. 노이즈는 대역 양옆 구간 파워의 중앙값으로 추정하고, 대역 안 노이즈 몫을 빼고 신호 에너지를 구합니다. SNR = 신호 에너지 ÷ 빈당 노이즈 파워입니다.</li>
       <li><b>14×/7× 에너지 비율</b>은 접촉이 단단할수록 커지는 지표입니다. 1보다 크면(0dB 초과) 14×가 7×보다 강한 상태입니다.</li>
-      <li>주의: 대역 에너지 + float 데이터 기준이라 SNR 수치가 기존 피크 높이 방식보다 크게 나올 수 있습니다. 순위 기반 최종 판정은 그대로지만, 실시간 위험/주의의 SNR 임계값(15dB/10dB)은 현장에서 한 번 재확인하는 것이 좋습니다.</li>
+      <li>주의: 대역 에너지 + float 데이터 기준이라 SNR 수치가 기존 피크 높이 방식보다 크게 나올 수 있습니다. 순위 기반 최종 판정은 그대로지만, 실시간 위험/주의의 SNR 임계값(기본 15dB/10dB)은 현장 정상 상태에서 SNR이 몇 dB로 나오는지 확인한 뒤 위 입력칸에서 조정하세요. 조정한 값과 기준선은 이 기기에 저장되어 다음 실행에도 유지됩니다.</li>
       <li>마이크는 브라우저 보안 정책상 <b>https 또는 localhost</b>에서만 허용될 수 있습니다. 오디오 파일 분석은 오프라인 파일에서도 그대로 동작합니다.</li>
       <li>오프라인 사용: 위 <b>“오프라인 파일로 저장”</b> 버튼으로 이 페이지를 단일 HTML 파일로 내려받아, 인터넷 없이 열어 사용하세요.</li>
     </ul>
@@ -209,7 +241,11 @@
     kMaxFreq:$("kMaxFreq"), kMaxFreqSub:$("kMaxFreqSub"), kBpf:$("kBpf"), kRsf:$("kRsf"), kTime:$("kTime"),
     kRatio:$("kRatio"), kRatioAvg:$("kRatioAvg"), ratioTrend:$("ratioTrend"),
     kFrames:$("kFrames"), tbody:$("tbody"), bands:$("bands"), canvas:$("spec"),
-    btnMic:$("btnMic"), btnStop:$("btnStop"), btnSave:$("btnSave"), file:$("file") };
+    btnMic:$("btnMic"), btnStop:$("btnStop"), btnSave:$("btnSave"), file:$("file"),
+    thrDanger:$("thrDanger"), thrWarn:$("thrWarn"), wearDrop:$("wearDrop"),
+    btnBaseline:$("btnBaseline"), btnBaselineClear:$("btnBaselineClear"),
+    baselineInfo:$("baselineInfo"), wearAlert:$("wearAlert"), levelAlert:$("levelAlert"),
+    kLevel:$("kLevel"), kLevelSub:$("kLevelSub") };
 
   var ctx=null, analyser=null, freqData=null, source=null, stream=null, rafId=null;
   var running=false, mode=null, startAt=0, elapsedBefore=0, fileName="";
@@ -217,6 +253,51 @@
   var ratioHist=[]; // {t, db} 최근 14×/7× 비율 추세
   var lastRatioPush=0;
   var lastRows=null;
+  var timeData=null; // 입력 레벨 측정용 시간영역 데이터
+  var baseline=null; // {snr7,snr14,band7,band14,rpm,blades,ts}
+  var wearSince=0, wearActive=false; // 하한 조건 지속 시작 시각 / 경고 활성
+  var clipUntil=0, lowSince=0; // 클리핑 경고 유지 / 저레벨 지속 시작
+  var WEAR_HOLD_MS=10000; // 하한 판정 지속 시간 (10초)
+
+  function storeGet(key){
+    try{ var v=window.localStorage.getItem(key); return v?JSON.parse(v):null; }catch(e){ return null; }
+  }
+  function storeSet(key,val){
+    try{ if(val===null) window.localStorage.removeItem(key);
+         else window.localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+  function thresholds(){
+    return {
+      danger: Math.max(0, parseFloat(els.thrDanger.value)||15),
+      warn:   Math.max(0, parseFloat(els.thrWarn.value)||10),
+      wearDrop: Math.max(1, parseFloat(els.wearDrop.value)||6)
+    };
+  }
+  function saveThresholds(){ storeSet("pfa_thresholds", thresholds()); }
+  function restoreThresholds(){
+    var t=storeGet("pfa_thresholds");
+    if(t){
+      if(isFinite(t.danger)) els.thrDanger.value=t.danger;
+      if(isFinite(t.warn)) els.thrWarn.value=t.warn;
+      if(isFinite(t.wearDrop)) els.wearDrop.value=t.wearDrop;
+    }
+  }
+  function signed(n,d){ return (n>=0?"+":"")+fmt(n,d); }
+  function renderBaselineInfo(cur){
+    if(!baseline){
+      els.baselineInfo.innerHTML="기준선 없음 — 정상 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때의 평균 7×/14× SNR·대역 레벨이 저장됩니다. 기준선이 없으면 마모·접촉 약화 하한 판정은 <b>비활성</b>입니다.";
+      return;
+    }
+    var d=new Date(baseline.ts);
+    var txt="기준선 저장됨 ("+d.toLocaleString("ko-KR")+", RPM "+fmt(baseline.rpm,0)+"·블레이드 "+baseline.blades+"개) — "+
+      "7× SNR <b>"+fmt(baseline.snr7,1)+"dB</b>·대역 <b>"+fmt(baseline.band7,1)+"dB</b>, "+
+      "14× SNR <b>"+fmt(baseline.snr14,1)+"dB</b>·대역 <b>"+fmt(baseline.band14,1)+"dB</b>.";
+    if(cur){
+      txt+="<br>현재 기준선 대비: 7× 대역 <b>"+signed(cur.band7-baseline.band7,1)+"dB</b> (SNR "+signed(cur.snr7-baseline.snr7,1)+"dB) · "+
+           "14× 대역 <b>"+signed(cur.band14-baseline.band14,1)+"dB</b> (SNR "+signed(cur.snr14-baseline.snr14,1)+"dB)";
+    }
+    els.baselineInfo.innerHTML=txt;
+  }
 
   function settings(){
     var rpm=Math.max(1, parseFloat(els.rpm.value)||1500);
@@ -270,10 +351,17 @@
     }
     analyser.fftSize = settings().fft;
     freqData = new Float32Array(analyser.frequencyBinCount); // dBFS float 데이터
+    timeData = new Float32Array(analyser.fftSize);
     return ctx;
   }
 
-  function resetAcc(){ acc={n:0,rank7:0,rank14:0,snr7:0,snr14:0,ratioDb:0}; ratioHist=[]; lastRatioPush=0; }
+  function resetAcc(){
+    acc={n:0,rank7:0,rank14:0,snr7:0,snr14:0,ratioDb:0,band7:0,band14:0};
+    ratioHist=[]; lastRatioPush=0;
+    wearSince=0; wearActive=false; clipUntil=0; lowSince=0;
+    els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
+    els.levelAlert.className="alert level"; els.levelAlert.innerHTML="";
+  }
 
   function begin(m, label){
     mode=m; running=true; startAt=performance.now(); elapsedBefore=0; resetAcc();
@@ -333,17 +421,72 @@
   }
 
   function judge(r7, r14){
-    if(r14.rank===1 && r14.snr>15) return {cls:"bad", big:"위험 (Rank 3) — 14×BPF 과부하"};
-    if(r7.rank===1 && r7.snr>10)   return {cls:"warn", big:"주의 (Rank 2) — 7×BPF 부하 증가"};
+    var th=thresholds();
+    if(r14.rank===1 && r14.snr>th.danger) return {cls:"bad", big:"위험 (Rank 3) — 14×BPF 과부하"};
+    if(r7.rank===1 && r7.snr>th.warn)     return {cls:"warn", big:"주의 (Rank 2) — 7×BPF 부하 증가"};
     if(r14.rank===1)               return {cls:"warn", big:"주의 (Rank 2) — 14×BPF 1위"};
     if(r7.rank===1)                return {cls:"ok", big:"정상 (Rank 1) — 7×BPF 지배"};
     return {cls:"ok", big:"정상 (Rank 1) — 부하 안정"};
+  }
+
+  function renderLevel(){
+    if(!analyser || !timeData) return;
+    if(timeData.length!==analyser.fftSize) timeData=new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(timeData);
+    var sum=0, peak=0, i, v;
+    for(i=0;i<timeData.length;i++){ v=timeData[i]; sum+=v*v; if(Math.abs(v)>peak) peak=Math.abs(v); }
+    var rms=Math.sqrt(sum/timeData.length);
+    var rmsDb=rms>0?20*Math.log10(rms):-Infinity;
+    var peakDb=peak>0?20*Math.log10(peak):-Infinity;
+    els.kLevel.textContent=(isFinite(rmsDb)?fmt(rmsDb,1):"−∞")+" / "+(isFinite(peakDb)?fmt(peakDb,1):"−∞")+" dBFS";
+    var now=performance.now();
+    if(peakDb>-1) clipUntil=now+2000; // 클리핑 경고 2초 유지
+    if(rmsDb<-60){ if(!lowSince) lowSince=now; } else lowSince=0;
+    if(now<clipUntil){
+      els.kLevelSub.innerHTML='<span class="badtext">포화 가능 — 피크가 −1dBFS에 가깝습니다</span>';
+      els.levelAlert.className="alert level show";
+      els.levelAlert.innerHTML="⚠ 소리가 너무 큽니다 — 마이크 포화 가능<small>피크 "+fmt(peakDb,1)+"dBFS. 거리를 늘리거나 방향을 바꿔 피크가 −6dBFS 아래로 내려오게 하세요. 포화 상태에서는 SNR·비율 값이 왜곡됩니다.</small>";
+    } else if(lowSince && now-lowSince>=3000){
+      els.kLevelSub.innerHTML='<span class="warntext">신호 약함 — RMS −60dBFS 미만 지속</span>';
+      els.levelAlert.className="alert level show";
+      els.levelAlert.innerHTML="⚠ 소리가 너무 작습니다 — 가까이 대세요<small>RMS "+fmt(rmsDb,1)+"dBFS가 3초 이상 지속되고 있습니다. 신호가 약하면 SNR 순위가 불안정해집니다.</small>";
+    } else {
+      els.kLevelSub.textContent = peakDb>-6 ? "피크가 높습니다 — 조금 멀리 대면 안전합니다" : "레벨 적정";
+      els.levelAlert.className="alert level"; els.levelAlert.innerHTML="";
+    }
+  }
+
+  function renderWear(r7, r14){
+    if(!baseline){
+      wearSince=0; wearActive=false;
+      els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
+      return;
+    }
+    var th=thresholds();
+    var d7=r7.bandDb-baseline.band7, d14=r14.bandDb-baseline.band14;
+    var now=performance.now();
+    if(d7<=-th.wearDrop && d14<=-th.wearDrop){
+      if(!wearSince) wearSince=now;
+      var held=(now-wearSince)/1000;
+      if(now-wearSince>=WEAR_HOLD_MS){
+        wearActive=true;
+        els.wearAlert.className="alert wear show";
+        els.wearAlert.innerHTML="⚠ 접촉 약화·마모 의심<small>7× 대역 "+signed(d7,1)+"dB, 14× 대역 "+signed(d14,1)+"dB로 기준선보다 "+fmt(th.wearDrop,0)+"dB 이상 낮은 상태가 "+fmt(held,0)+"초 지속되고 있습니다. 블레이드 마모·접촉 압력 저하를 점검하세요. (측정 위치·RPM이 기준선 때와 같은지 먼저 확인)</small>";
+      } else {
+        els.wearAlert.className="alert wear show";
+        els.wearAlert.innerHTML="접촉 약화 조건 감지 중… ("+fmt(held,0)+"초 / 10초)<small>7× 대역 "+signed(d7,1)+"dB, 14× 대역 "+signed(d14,1)+"dB. 10초 이상 지속되면 마모 의심 경고를 표시합니다.</small>";
+      }
+    } else {
+      wearSince=0; wearActive=false;
+      els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
+    }
   }
 
   function render(res, s){
     var byMult={}; res.bpfRows.forEach(function(r){byMult[r.mult]=r;});
     var r7=byMult[7], r14=byMult[14], top=res.bpfRows[0];
     acc.n++; acc.rank7+=r7.rank; acc.rank14+=r14.rank; acc.snr7+=r7.snr; acc.snr14+=r14.snr;
+    acc.band7+=r7.bandDb; acc.band14+=r14.bandDb;
     var ratioDb = r14.bandDb - r7.bandDb; // 14×/7× 에너지 비율 (dB)
     acc.ratioDb += ratioDb;
     els.kRatio.textContent = fmt(Math.pow(10,ratioDb/10),2)+"× ("+(ratioDb>=0?"+":"")+fmt(ratioDb,1)+" dB)";
@@ -380,6 +523,9 @@
     });
     els.tbody.innerHTML = html;
     lastRows = res;
+    renderLevel();
+    renderWear(r7, r14);
+    if(baseline) renderBaselineInfo({snr7:r7.snr, snr14:r14.snr, band7:r7.bandDb, band14:r14.bandDb});
   }
 
   function drawRatioTrend(){
@@ -487,7 +633,11 @@
     var detail="평균 7× 순위 "+fmt(avg7,2)+" · 평균 14× 순위 "+fmt(avg14,2)+
                " · 평균 7× SNR "+fmt(acc.snr7/acc.n,1)+"dB · 평균 14× SNR "+fmt(acc.snr14/acc.n,1)+"dB"+
                " · 평균 14×/7× 비율 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× · 측정 "+els.kTime.textContent;
-    if(avg14<2.0)      setVerdict("bad","최종 판정: 위험 (Rank 3) — 14×BPF 과부하", detail);
+    if(baseline){
+      detail+=" · 기준선 대비 평균 7× 대역 "+signed(acc.band7/acc.n-baseline.band7,1)+"dB, 14× 대역 "+signed(acc.band14/acc.n-baseline.band14,1)+"dB";
+    }
+    if(wearActive)     setVerdict("warn","최종 판정: 접촉 약화·마모 의심 (하한 판정)", detail+" · 7×/14× 대역 레벨이 기준선보다 하한값 이상 낮은 상태가 10초 이상 지속됐습니다.");
+    else if(avg14<2.0) setVerdict("bad","최종 판정: 위험 (Rank 3) — 14×BPF 과부하", detail);
     else if(avg7<1.5)  setVerdict("warn","최종 판정: 주의 (Rank 2) — 7×BPF 부하 증가", detail);
     else               setVerdict("ok","최종 판정: 정상 (Rank 1) — 부하 안정", detail);
   }
@@ -553,6 +703,36 @@
     setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
     setStatus("오프라인 HTML 파일을 저장했습니다. 인터넷 없이 파일을 열어 사용할 수 있습니다 (마이크는 https/localhost 제한이 있을 수 있고, 파일 분석은 오프라인 가능).", running);
   });
+
+  els.btnBaseline.addEventListener("click", function(){
+    if(!running || !acc || acc.n===0){
+      setStatus("기준선은 측정 중에 저장할 수 있습니다. 정상 상태에서 분석을 시작한 뒤, 값이 안정되면 눌러주세요.", running);
+      return;
+    }
+    var s=settings();
+    baseline={ snr7:acc.snr7/acc.n, snr14:acc.snr14/acc.n,
+               band7:acc.band7/acc.n, band14:acc.band14/acc.n,
+               rpm:s.rpm, blades:s.blades, ts:Date.now() };
+    storeSet("pfa_baseline", baseline);
+    wearSince=0; wearActive=false;
+    renderBaselineInfo(null);
+    setStatus("정상 기준선을 저장했습니다 (측정 평균 "+acc.n.toLocaleString("ko-KR")+"샘플 기준). 이제부터 기준선 대비 차이와 마모 하한 판정이 동작합니다.", true);
+  });
+  els.btnBaselineClear.addEventListener("click", function(){
+    baseline=null; storeSet("pfa_baseline", null);
+    wearSince=0; wearActive=false;
+    els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
+    renderBaselineInfo(null);
+    setStatus("기준선을 삭제했습니다. 마모·접촉 약화 하한 판정은 비활성입니다.", running);
+  });
+  ["thrDanger","thrWarn","wearDrop"].forEach(function(id){
+    $(id).addEventListener("input", saveThresholds);
+    $(id).addEventListener("change", saveThresholds);
+  });
+  restoreThresholds();
+  baseline=storeGet("pfa_baseline");
+  if(baseline && !(isFinite(baseline.band7)&&isFinite(baseline.band14))) baseline=null;
+  renderBaselineInfo(null);
 
   ["rpm","blades","fft","maxfreq","hunting"].forEach(function(id){
     $(id).addEventListener("input", renderDerived);
