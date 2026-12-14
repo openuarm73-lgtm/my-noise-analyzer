@@ -109,7 +109,7 @@
 <body>
 <div class="wrap">
   <h1>모바일 소리 분석기 <span class="v">V14.8 재현 · 대역 에너지 개선판 · 오프라인</span></h1>
-  <p class="sub">펠릿타이저 블레이드 통과 주파수(BPF) 하모닉의 SNR 순위를 실시간으로 분석합니다.
+  <p class="sub">펠릿타이저 블레이드 통과 주파수(BPF) 하모닉을 실시간으로 분석해, 지배 배수(n× = 다이 홀 수 ÷ 블레이드 수) 피크가 면압 적정 구간 안에 있는지 판정합니다.
   각 성분은 피크 한 점이 아니라 헌팅 범위 안의 <b>대역 에너지 합산</b>으로 측정하므로, RPM 헌팅으로 피크가 넓게 퍼져도 값이 안정적으로 유지됩니다.
   이 페이지는 외부 라이브러리·네트워크 요청 없이 동작하므로, 파일로 저장해 인터넷이 없는 현장에서도 그대로 사용할 수 있습니다.</p>
 
@@ -158,10 +158,10 @@
   <section class="panel" aria-label="판정 기준 조정과 정상 기준선">
     <h2>판정 기준 조정 · 정상 기준선</h2>
     <div class="grid settings">
-      <label class="field"><span id="thrDangerLabel">위험 임계값 — 14×BPF SNR (dB)</span>
+      <label class="field"><span id="thrDangerLabel">면압 과다 임계값 — 7×BPF SNR (dB)</span>
         <input type="number" id="thrDanger" value="15" min="0" max="80" step="1" inputmode="decimal"></label>
-      <label class="field"><span id="thrWarnLabel">주의 임계값 — 7×BPF SNR (dB)</span>
-        <input type="number" id="thrWarn" value="10" min="0" max="80" step="1" inputmode="decimal"></label>
+      <label class="field"><span id="marginLabel">접촉 부족 주의 여유값 — 7×−1× 레벨 차이 (dB)</span>
+        <input type="number" id="marginDb" value="3" min="0" max="20" step="0.5" inputmode="decimal"></label>
       <label class="field"><span>마모 하한 — 기준선 대비 하락 (dB)</span>
         <input type="number" id="wearDrop" value="6" min="1" max="30" step="1" inputmode="decimal"></label>
     </div>
@@ -177,13 +177,14 @@
 
   <div class="verdict" id="verdict" role="status" aria-live="polite">
     <div class="big" id="verdictBig">측정 대기 중</div>
-    <div class="small" id="verdictSmall">분석을 시작하면 지배 배수(n×·2n×BPF) 순위와 SNR로 실시간 판정합니다.</div>
+    <div class="small" id="verdictSmall">분석을 시작하면 지배 배수(n×BPF) 피크의 구간(면압 과다 / 적정 / 접촉 부족)으로 실시간 판정합니다.</div>
   </div>
 
   <section class="panel" aria-label="핵심 지표">
     <div class="grid kpis">
       <div class="kpi hot7"><div class="k" id="k7Label">7×BPF SNR / 순위</div><div class="val" id="k7">—</div><div class="avg" id="k7avg">평균 —</div></div>
       <div class="kpi hot14"><div class="k" id="k14Label">14×BPF SNR / 순위</div><div class="val" id="k14">—</div><div class="avg" id="k14avg">평균 —</div></div>
+      <div class="kpi"><div class="k" id="kGapLabel">7×−1× 레벨 차이 (구간 위치)</div><div class="val" id="kGap">—</div><div class="avg" id="kGapSub">7×·1× 대역 레벨</div></div>
       <div class="kpi"><div class="k">최대 SNR (BPF 성분 중)</div><div class="val" id="kMaxSnr">—</div><div class="avg" id="kMaxComp">—</div></div>
       <div class="kpi"><div class="k">최대 주파수 (피크 실측)</div><div class="val" id="kMaxFreq">—</div><div class="avg" id="kMaxFreqSub">—</div></div>
       <div class="kpi"><div class="k">BPF 기본 주파수</div><div class="val" id="kBpf">—</div><div class="avg" id="kRsf">—</div></div>
@@ -218,15 +219,16 @@
   <section class="panel notes" aria-label="판정 기준 안내">
     <h2 style="color:var(--text)">판정 기준</h2>
     <ul>
-      <li id="noteDanger"><span class="r">위험 (Rank 3)</span> — 14×BPF 순위 1위이고 SNR이 위험 임계값(기본 15dB, 위에서 조정 가능)을 초과 (14×BPF 과부하). 측정 종료 시 평균 14× 순위 &lt; 2.0이면 최종 위험.</li>
-      <li id="noteWarn"><span class="o">주의 (Rank 2)</span> — 7×BPF 1위이고 SNR이 주의 임계값(기본 10dB, 위에서 조정 가능)을 초과 (부하 증가), 또는 14×BPF 1위. 종료 시 평균 7× 순위 &lt; 1.5이면 최종 주의.</li>
+      <li id="noteDanger"><span class="r">면압 과다 — 마모 주의</span>: 지배 배수 7× 피크가 순위 1위 수준으로 지배적이거나 SNR이 면압 과다 임계값(기본 15dB, 위에서 조정 가능)을 초과하면 면압(미는 압력)이 과한 상태로 봅니다. 면압을 낮춰 7×가 1위 수준에서 내려오게 운전하세요.</li>
+      <li id="noteWarn"><span class="r">접촉 부족 — 트러블 주의</span>: 7× 대역 레벨이 1×BPF 대역 레벨 이하(차이 ≤ 0dB)로 떨어지면 접촉 부족으로 봅니다. 면압을 더 낮추지 마세요. 차이가 여유값(기본 +3dB, 위에서 조정 가능) 이내로 좁혀지면 <span class="o">접촉 부족 주의</span>로 표시합니다.</li>
       <li id="noteBaseline"><b>정상 기준선과 마모 하한 판정</b>: 정상 운전 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때까지의 평균 7×/14× SNR과 대역 레벨이 이 기기에 저장됩니다. 이후 측정에서 7×와 14× 대역 레벨이 모두 기준선보다 하한값(기본 −6dB, 조정 가능) 이상 낮아진 상태가 10초 이상 지속되면 “접촉 약화·마모 의심” 경고를 표시합니다. 순간적인 하락에는 반응하지 않습니다. 기준선이 없으면 이 판정은 비활성입니다. RPM·블레이드 수·측정 위치가 기준선 저장 때와 다르면 비교가 왜곡되므로 같은 조건에서 저장·측정하세요.</li>
       <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 마이크 포화(클리핑)로 값이 왜곡될 수 있어 경고를 표시합니다. RMS가 −60dBFS 미만으로 계속 낮으면 신호가 약해 SNR이 불안정하므로 가까이 대세요.</li>
-      <li id="noteNormal"><span class="g">정상 (Rank 1)</span> — 7×BPF가 지배하거나 그 외 부하 안정 상태.</li>
-      <li id="notePeak">7배 하모닉은 블레이드–다이플레이트 접촉 피크입니다 (대략 3,000/6,000Hz 부근에서 관찰). 14×BPF가 강해지면 과부하 신호로 봅니다.</li>
+      <li id="noteNormal"><span class="g">적정 구간</span>: 7× 피크가 1위 수준으로 지배적이지 않으면서 1× 레벨보다 여유값 이상 위에 있는 상태입니다. 구간 판정은 같은 상태가 10초 이상 지속될 때 확정됩니다.</li>
+      <li id="notePeak">지배 배수 n = 다이 홀 수 ÷ 블레이드 수 = 140÷20 = 7.00 → 판정 기준 배수 <b>7×</b> (그 2배 고조파 14×는 참고 지표). 14×를 낮추려고 면압을 내리면 7×가 접촉 부족 쪽으로 가서 위험해지는 경우가 있으므로, 면압 조정 기준은 7×로 잡으세요.</li>
       <li>측정 방식 (개선판): 각 성분의 목표 주파수 ±헌팅 비율(최소 ±3빈) 범위 안의 <b>파워를 합산한 대역 에너지</b>를 대표값으로 씁니다. RPM 헌팅으로 피크가 넓게 퍼져도 총량이 유지되어 값이 안정적입니다. 노이즈는 대역 양옆 구간 파워의 중앙값으로 추정하고, 대역 안 노이즈 몫을 빼고 신호 에너지를 구합니다. SNR = 신호 에너지 ÷ 빈당 노이즈 파워입니다.</li>
-      <li id="noteRatio"><b>14×/7× 에너지 비율</b>은 접촉이 단단할수록 커지는 지표입니다. 1보다 크면(0dB 초과) 14×가 7×보다 강한 상태입니다.</li>
-      <li>주의: 대역 에너지 + float 데이터 기준이라 SNR 수치가 기존 피크 높이 방식보다 크게 나올 수 있습니다. 순위 기반 최종 판정은 그대로지만, 실시간 위험/주의의 SNR 임계값(기본 15dB/10dB)은 현장 정상 상태에서 SNR이 몇 dB로 나오는지 확인한 뒤 위 입력칸에서 조정하세요. 조정한 값과 기준선은 이 기기에 저장되어 다음 실행에도 유지됩니다.</li>
+      <li id="noteRatio"><b>14×/7× 에너지 비율 (참고 지표)</b>은 접촉이 단단할수록 커지는 지표입니다. 비율은 폴리머 단단함(IV·공정수 온도)도 함께 반영하므로, 비율만으로 과부하를 단정하지 마세요. 주판정은 7× 구간입니다.</li>
+      <li id="noteBasis"><b>판정 구조의 근거</b>: 접촉 신호에 상한과 하한을 두고 그 사이를 적정 구간으로 보는 구조는 특허 US20190184590A1(탄성파 출력 상한 초과 = 접촉압 과다, 하한 미만 = 마모·접촉 상실, 기준값은 기계별 교정)과 EP 0632758B1(접촉 시그니처 진폭이 접촉 압력에 비례)에서 가져왔습니다. 다만 면압 과다 임계값(기본 15dB), 접촉 부족 주의 여유값(기본 +3dB), 확정 지속 시간(10초) 같은 구체적인 숫자는 특허 값이 아니라 현장 조정값입니다. 기계마다 정상값이 다르므로 실측으로 맞춰 쓰세요.</li>
+      <li>주의: 대역 에너지 + float 데이터 기준이라 SNR 수치가 기존 피크 높이 방식보다 크게 나올 수 있습니다. 순위 기반 최종 판정은 그대로지만, 면압 과다 SNR 임계값(기본 15dB)과 접촉 부족 주의 여유값(기본 +3dB)은 현장 정상 상태에서 값이 어떻게 나오는지 확인한 뒤 위 입력칸에서 조정하세요. 조정한 값과 기준선은 이 기기에 저장되어 다음 실행에도 유지됩니다.</li>
       <li>마이크는 브라우저 보안 정책상 <b>https 또는 localhost</b>에서만 허용될 수 있습니다. 오디오 파일 분석은 오프라인 파일에서도 그대로 동작합니다.</li>
       <li>오프라인 사용: 위 <b>“오프라인 파일로 저장”</b> 버튼으로 이 페이지를 단일 HTML 파일로 내려받아, 인터넷 없이 열어 사용하세요.</li>
     </ul>
@@ -244,12 +246,13 @@
     kRatio:$("kRatio"), kRatioAvg:$("kRatioAvg"), ratioTrend:$("ratioTrend"),
     kFrames:$("kFrames"), tbody:$("tbody"), bands:$("bands"), canvas:$("spec"),
     btnMic:$("btnMic"), btnStop:$("btnStop"), btnSave:$("btnSave"), file:$("file"),
-    thrDanger:$("thrDanger"), thrWarn:$("thrWarn"), wearDrop:$("wearDrop"),
-    thrDangerLabel:$("thrDangerLabel"), thrWarnLabel:$("thrWarnLabel"),
+    thrDanger:$("thrDanger"), marginDb:$("marginDb"), wearDrop:$("wearDrop"),
+    thrDangerLabel:$("thrDangerLabel"), marginLabel:$("marginLabel"),
     k7Label:$("k7Label"), k14Label:$("k14Label"), kRatioLabel:$("kRatioLabel"),
+    kGap:$("kGap"), kGapSub:$("kGapSub"), kGapLabel:$("kGapLabel"),
     legendHot:$("legendHot"), tableTitle:$("tableTitle"),
     noteDanger:$("noteDanger"), noteWarn:$("noteWarn"), noteBaseline:$("noteBaseline"),
-    noteNormal:$("noteNormal"), notePeak:$("notePeak"), noteRatio:$("noteRatio"),
+    noteNormal:$("noteNormal"), notePeak:$("notePeak"), noteRatio:$("noteRatio"), noteBasis:$("noteBasis"),
     btnBaseline:$("btnBaseline"), btnBaselineClear:$("btnBaselineClear"),
     baselineInfo:$("baselineInfo"), wearAlert:$("wearAlert"), levelAlert:$("levelAlert"),
     kLevel:$("kLevel"), kLevelSub:$("kLevelSub") };
@@ -265,6 +268,8 @@
   var wearSince=0, wearActive=false; // 하한 조건 지속 시작 시각 / 경고 활성
   var clipUntil=0, lowSince=0; // 클리핑 경고 유지 / 저레벨 지속 시작
   var WEAR_HOLD_MS=10000; // 하한 판정 지속 시간 (10초)
+  var ZONE_HOLD_MS=10000; // 구간 판정 확정 지속 시간 (10초)
+  var zoneCandidate=null, zoneConfirmed=null, zoneSince=0, lastFrameAt=0; // 구간 판정 지속 상태
 
   function storeGet(key){
     try{ var v=window.localStorage.getItem(key); return v?JSON.parse(v):null; }catch(e){ return null; }
@@ -274,9 +279,10 @@
          else window.localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
   }
   function thresholds(){
+    var margin=parseFloat(els.marginDb.value);
     return {
       danger: Math.max(0, parseFloat(els.thrDanger.value)||15),
-      warn:   Math.max(0, parseFloat(els.thrWarn.value)||10),
+      margin: isFinite(margin)?Math.max(0,margin):3,
       wearDrop: Math.max(1, parseFloat(els.wearDrop.value)||6)
     };
   }
@@ -285,7 +291,7 @@
     var t=storeGet("pfa_thresholds");
     if(t){
       if(isFinite(t.danger)) els.thrDanger.value=t.danger;
-      if(isFinite(t.warn)) els.thrWarn.value=t.warn;
+      if(isFinite(t.margin)) els.marginDb.value=t.margin;
       if(isFinite(t.wearDrop)) els.wearDrop.value=t.wearDrop;
     }
   }
@@ -363,21 +369,23 @@
   function renderLabels(s){
     var n=s.n, m=s.m;
     els.maxfreqAuto.textContent=s.maxMult+"×BPF 자동";
-    els.thrDangerLabel.textContent="위험 임계값 — "+m+"×BPF SNR (dB)";
-    els.thrWarnLabel.textContent="주의 임계값 — "+n+"×BPF SNR (dB)";
-    els.k7Label.textContent=n+"×BPF SNR / 순위";
-    els.k14Label.textContent=m+"×BPF SNR / 순위";
-    els.kRatioLabel.textContent=m+"×/"+n+"× 에너지 비율 (접촉 단단함)";
+    els.thrDangerLabel.textContent="면압 과다 임계값 — "+n+"×BPF SNR (dB)";
+    els.marginLabel.textContent="접촉 부족 주의 여유값 — "+n+"×−1× 레벨 차이 (dB)";
+    els.k7Label.textContent=n+"×BPF SNR / 순위 (판정 기준)";
+    els.k14Label.textContent=m+"×BPF SNR / 순위 (참고)";
+    els.kGapLabel.textContent=n+"×−1× 레벨 차이 (구간 위치)";
+    els.kRatioLabel.textContent=m+"×/"+n+"× 에너지 비율 (참고 · 접촉 단단함)";
     els.ratioTrend.setAttribute("aria-label", m+"×/"+n+"× 비율 최근 추세");
     els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 반투명 점선 강조: "+n+"× / "+m+"×BPF";
     els.tableTitle.textContent="성분별 SNR (BPF 1×~"+s.maxMult+"× 순위)";
-    els.noteDanger.innerHTML='<span class="r">위험 (Rank 3)</span> — '+m+'×BPF 순위 1위이고 SNR이 위험 임계값(기본 15dB, 위에서 조정 가능)을 초과 ('+m+'×BPF 과부하). 측정 종료 시 평균 '+m+'× 순위 &lt; 2.0이면 최종 위험.';
-    els.noteWarn.innerHTML='<span class="o">주의 (Rank 2)</span> — '+n+'×BPF 1위이고 SNR이 주의 임계값(기본 10dB, 위에서 조정 가능)을 초과 (부하 증가), 또는 '+m+'×BPF 1위. 종료 시 평균 '+n+'× 순위 &lt; 1.5이면 최종 주의.';
+    els.noteDanger.innerHTML='<span class="r">면압 과다 — 마모 주의</span>: 지배 배수 '+n+'× 피크가 순위 1위 수준으로 지배적이거나 SNR이 면압 과다 임계값(기본 15dB, 위에서 조정 가능)을 초과하면 면압(미는 압력)이 과한 상태로 봅니다. 피크가 높을수록 블레이드 마모가 심하다는 현장 가정에 따라, 면압을 낮춰 '+n+'×가 1위 수준에서 내려오게 운전하세요.';
+    els.noteWarn.innerHTML='<span class="r">접촉 부족 — 트러블 주의</span>: '+n+'× 대역 레벨이 1×BPF 대역 레벨 이하(차이 ≤ 0dB)로 떨어지면 접촉 부족으로 봅니다. 면압을 더 낮추지 마세요. 차이가 여유값(기본 +3dB, 위에서 조정 가능) 이내로 좁혀지면 <span class="o">접촉 부족 주의</span>로 표시합니다.';
     els.noteBaseline.innerHTML='<b>정상 기준선과 마모 하한 판정</b>: 정상 운전 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때까지의 평균 '+n+'×/'+m+'× SNR과 대역 레벨이 이 기기에 저장됩니다. 이후 측정에서 '+n+'×와 '+m+'× 대역 레벨이 모두 기준선보다 하한값(기본 −6dB, 조정 가능) 이상 낮아진 상태가 10초 이상 지속되면 “접촉 약화·마모 의심” 경고를 표시합니다. 순간적인 하락에는 반응하지 않습니다. 기준선이 없으면 이 판정은 비활성입니다. RPM·블레이드 수·다이 홀 수·측정 위치가 기준선 저장 때와 다르면 비교가 왜곡되므로 같은 조건에서 저장·측정하세요. <b>다이 홀 수나 블레이드 수가 바뀌면 지배 배수(n = 홀 수 ÷ 블레이드 수)가 달라지므로 기준선을 반드시 다시 저장하세요.</b>';
-    els.noteNormal.innerHTML='<span class="g">정상 (Rank 1)</span> — '+n+'×BPF가 지배하거나 그 외 부하 안정 상태.';
-    els.notePeak.innerHTML='지배 배수 n = 다이 홀 수 ÷ 블레이드 수 = '+s.holes+'÷'+s.blades+' = '+fmt(s.ratio,2)+' → 판정 배수 <b>'+n+'×</b> (그 2배 고조파 '+m+'× 동반). 홀 수와 블레이드 수의 비가 정수배로 맞으면 절단 충격이 동위상으로 합쳐져 그 배수가 지배 성분이 됩니다. '+m+'×BPF가 강해지면 과부하 신호로 봅니다. 운전 중 홀이 불규칙하게 막히면 피크 위치는 '+n+'×에 유지되고 진폭만 줄어들 수 있습니다.';
-    els.noteRatio.innerHTML='<b>'+m+'×/'+n+'× 에너지 비율</b>은 접촉이 단단할수록 커지는 지표입니다. 1보다 크면(0dB 초과) '+m+'×가 '+n+'×보다 강한 상태입니다. 다만 비율은 폴리머 단단함(IV·공정수 온도)도 함께 반영하므로, 운전 조건이 바뀐 상태에서는 비율만으로 과부하를 단정하지 마세요.';
-    if(!running) els.vSmall.textContent="분석을 시작하면 "+n+"×BPF·"+m+"×BPF 순위와 SNR로 실시간 판정합니다.";
+    els.noteNormal.innerHTML='<span class="g">적정 구간</span>: '+n+'× 피크가 1위 수준으로 지배적이지 않으면서 1× 레벨보다 여유값 이상 위에 있는 상태입니다. 구간 판정은 순간 변동에 흔들리지 않도록 같은 상태가 10초 이상 지속될 때 확정되며, 확정 전에는 현재 상태와 지속 카운트를 함께 표시합니다.';
+    els.notePeak.innerHTML='지배 배수 n = 다이 홀 수 ÷ 블레이드 수 = '+s.holes+'÷'+s.blades+' = '+fmt(s.ratio,2)+' → 판정 기준 배수 <b>'+n+'×</b> (그 2배 고조파 '+m+'×는 참고 지표). 홀 수와 블레이드 수의 비가 정수배로 맞으면 절단 충격이 동위상으로 합쳐져 그 배수가 지배 성분이 됩니다. 운전 중 홀이 불규칙하게 막히면 피크 위치는 '+n+'×에 유지되고 진폭만 줄어들 수 있습니다. '+m+'×를 낮추려고 면압을 내리면 '+n+'×가 접촉 부족 쪽으로 가서 위험해지는 경우가 있으므로, 면압 조정 기준은 '+n+'×로 잡으세요.';
+    els.noteRatio.innerHTML='<b>'+m+'×/'+n+'× 에너지 비율 (참고 지표)</b>은 접촉이 단단할수록 커지는 지표입니다. 1보다 크면(0dB 초과) '+m+'×가 '+n+'×보다 강한 상태입니다. 다만 비율은 폴리머 단단함(IV·공정수 온도)도 함께 반영하고, '+n+'×가 떨어져 비율만 오르는 경우도 있으므로, 비율만으로 과부하를 단정하지 마세요. 주판정은 '+n+'× 구간입니다.';
+    if(els.noteBasis) els.noteBasis.innerHTML='<b>판정 구조의 근거</b>: 접촉 신호에 상한과 하한을 두고 그 사이를 적정 구간으로 보는 구조는 특허 US20190184590A1(탄성파 출력 상한 초과 = 접촉압 과다, 하한 미만 = 마모·접촉 상실, 기준값은 기계별 교정)과 EP 0632758B1(접촉 시그니처 진폭이 접촉 압력에 비례)에서 가져왔습니다. 다만 면압 과다 임계값(기본 15dB), 접촉 부족 주의 여유값(기본 +3dB), 확정 지속 시간(10초) 같은 구체적인 숫자는 특허 값이 아니라 현장 조정값입니다. 기계마다 정상값이 다르므로 실측으로 맞춰 쓰세요.';
+    if(!running) els.vSmall.textContent="분석을 시작하면 "+n+"×BPF 피크의 구간(면압 과다 / 적정 / 접촉 부족)으로 실시간 판정합니다. "+m+"×는 참고 지표입니다.";
   }
   function renderDerived(){
     var s=settings();
@@ -417,8 +425,10 @@
   }
 
   function resetAcc(){
-    acc={n:0,rankN:0,rank2N:0,snrN:0,snr2N:0,ratioDb:0,bandN:0,band2N:0};
+    acc={n:0,rankN:0,rank2N:0,snrN:0,snr2N:0,ratioDb:0,bandN:0,band2N:0,band1:0,gapDb:0,
+         zoneMs:{over:0,ok:0,caution:0,lack:0}};
     ratioHist=[]; lastRatioPush=0;
+    zoneCandidate=null; zoneConfirmed=null; zoneSince=0; lastFrameAt=0;
     wearSince=0; wearActive=false; clipUntil=0; lowSince=0;
     els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
     els.levelAlert.className="alert level"; els.levelAlert.innerHTML="";
@@ -481,13 +491,25 @@
     return {rows:rows, bpfRows:bpfRows, binHz:binHz};
   }
 
-  function judge(rN, r2N, s){
-    var th=thresholds(), n=s.n, m=s.m;
-    if(r2N.rank===1 && r2N.snr>th.danger) return {cls:"bad", big:"위험 (Rank 3) — "+m+"×BPF 과부하"};
-    if(rN.rank===1 && rN.snr>th.warn)     return {cls:"warn", big:"주의 (Rank 2) — "+n+"×BPF 부하 증가"};
-    if(r2N.rank===1)               return {cls:"warn", big:"주의 (Rank 2) — "+m+"×BPF 1위"};
-    if(rN.rank===1)                return {cls:"ok", big:"정상 (Rank 1) — "+n+"×BPF 지배"};
-    return {cls:"ok", big:"정상 (Rank 1) — 부하 안정"};
+  // 구간 판정: 기준은 지배 배수 n× 피크. 2n×와 비율은 참고 지표.
+  // - 면압 과다: n×가 1위 수준으로 지배적이거나 SNR이 임계값 초과 (마모 주의)
+  // - 접촉 부족: n× 레벨이 1× 레벨 이하 (차이 ≤ 0dB, 트러블 주의)
+  // - 접촉 부족 주의: n×−1× 차이가 여유값 이내
+  // - 적정 구간: 그 사이
+  function zoneOf(rN, r1, s){
+    var th=thresholds();
+    var gap=rN.bandDb-r1.bandDb;
+    if(gap<=0) return "lack";
+    if(gap<=th.margin) return "caution";
+    if(rN.rank===1 || rN.snr>th.danger) return "over";
+    return "ok";
+  }
+  function zoneInfo(zone, s){
+    var n=s.n;
+    if(zone==="over")    return {cls:"bad",  short:"면압 과다",     big:"면압 과다 — 마모 주의, 면압을 낮추세요"};
+    if(zone==="lack")    return {cls:"bad",  short:"접촉 부족",     big:"접촉 부족 — 트러블 주의, 면압을 더 낮추지 마세요"};
+    if(zone==="caution") return {cls:"warn", short:"접촉 부족 주의", big:"접촉 부족 주의 — "+n+"×가 1×에 근접"};
+    return {cls:"ok", short:"적정 구간", big:"적정 구간 — "+n+"× 피크가 구간 안에 있습니다"};
   }
 
   function renderLevel(){
@@ -545,14 +567,21 @@
 
   function render(res, s){
     var byMult={}; res.bpfRows.forEach(function(r){byMult[r.mult]=r;});
-    var rN=byMult[s.n], r2N=byMult[s.m], top=res.bpfRows[0];
+    var rN=byMult[s.n], r2N=byMult[s.m], r1=byMult[1], top=res.bpfRows[0];
+    var nowMs=performance.now();
+    var dt=lastFrameAt?Math.min(1000,nowMs-lastFrameAt):0; lastFrameAt=nowMs;
+    var zone=zoneOf(rN, r1, s);
+    var gapDb=rN.bandDb-r1.bandDb;
     acc.n++; acc.rankN+=rN.rank; acc.rank2N+=r2N.rank; acc.snrN+=rN.snr; acc.snr2N+=r2N.snr;
-    acc.bandN+=rN.bandDb; acc.band2N+=r2N.bandDb;
+    acc.bandN+=rN.bandDb; acc.band2N+=r2N.bandDb; acc.band1+=r1.bandDb; acc.gapDb+=gapDb;
+    acc.zoneMs[zone]+=dt;
+    if(zone!==zoneCandidate){ zoneCandidate=zone; zoneSince=nowMs; }
+    var zoneHeldMs=nowMs-zoneSince;
+    if(zoneHeldMs>=ZONE_HOLD_MS) zoneConfirmed=zone;
     var ratioDb = r2N.bandDb - rN.bandDb; // 2n×/n× 에너지 비율 (dB)
     acc.ratioDb += ratioDb;
     els.kRatio.textContent = fmt(Math.pow(10,ratioDb/10),2)+"× ("+(ratioDb>=0?"+":"")+fmt(ratioDb,1)+" dB)";
     els.kRatioAvg.textContent = "평균 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× ("+((acc.ratioDb/acc.n)>=0?"+":"")+fmt(acc.ratioDb/acc.n,1)+" dB) · 1× 초과 시 "+s.m+"× 우세";
-    var nowMs = performance.now();
     if(nowMs-lastRatioPush>=250){
       lastRatioPush=nowMs;
       ratioHist.push(ratioDb);
@@ -569,9 +598,15 @@
     els.kMaxFreqSub.textContent = top.label+" 목표 "+fmt(top.target,0)+" Hz";
     els.kTime.textContent = mmss(elapsedBefore + (performance.now()-startAt));
     els.kFrames.textContent = "샘플 "+acc.n.toLocaleString("ko-KR")+"회";
-    var j=judge(rN,r2N,s);
-    setVerdict(j.cls, j.big,
-      s.n+"×BPF "+fmt(rN.snr,1)+"dB ("+rN.rank+"위) · "+s.m+"×BPF "+fmt(r2N.snr,1)+"dB ("+r2N.rank+"위) · BPF "+fmt(s.bpf,1)+"Hz");
+    els.kGap.textContent = signed(gapDb,1)+" dB";
+    els.kGapSub.textContent = s.n+"× 레벨 "+fmt(rN.bandDb,1)+"dB · 1× 레벨 "+fmt(r1.bandDb,1)+"dB · 평균 차이 "+signed(acc.gapDb/acc.n,1)+"dB";
+    var zi=zoneInfo(zoneConfirmed||zone, s);
+    var vBig=zoneConfirmed?zi.big:("구간 판정 중 — 현재 "+zi.short);
+    var vSmall=s.n+"×BPF "+fmt(rN.snr,1)+"dB ("+rN.rank+"위)·레벨 "+fmt(rN.bandDb,1)+"dB · 1× 레벨 "+fmt(r1.bandDb,1)+"dB · 차이 "+signed(gapDb,1)+"dB"+
+      " · 참고: "+s.m+"× 순위 "+r2N.rank+"위 · "+s.m+"×/"+s.n+"× 비율 "+fmt(Math.pow(10,ratioDb/10),2)+"× · BPF "+fmt(s.bpf,1)+"Hz";
+    if(zoneCandidate!==zoneConfirmed)
+      vSmall+=" · 현재 상태 "+zoneInfo(zone,s).short+" ("+fmt(zoneHeldMs/1000,0)+"초 / 10초 지속 시 확정)";
+    setVerdict(zi.cls, vBig, vSmall);
     // 표: BPF 순위순 + RSF/측대역
     var ordered = res.bpfRows.concat(res.rows.filter(function(r){return r.kind!=="bpf";}));
     var html="";
@@ -697,18 +732,25 @@
     }
     var s=settings(), n=s.n, m=s.m;
     var avgN=acc.rankN/acc.n, avg2N=acc.rank2N/acc.n;
-    var detail="평균 "+n+"× 순위 "+fmt(avgN,2)+" · 평균 "+m+"× 순위 "+fmt(avg2N,2)+
-               " · 평균 "+n+"× SNR "+fmt(acc.snrN/acc.n,1)+"dB · 평균 "+m+"× SNR "+fmt(acc.snr2N/acc.n,1)+"dB"+
-               " · 평균 "+m+"×/"+n+"× 비율 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× · 측정 "+els.kTime.textContent;
+    var zone=zoneConfirmed;
+    if(!zone){ // 확정 전 종료: 가장 오래 지속된 구간으로 판정
+      zone="ok"; var best=-1;
+      ["over","ok","caution","lack"].forEach(function(z){ if(acc.zoneMs[z]>best){best=acc.zoneMs[z]; zone=z;} });
+    }
+    var zi=zoneInfo(zone, s);
+    var totalMs=acc.zoneMs.over+acc.zoneMs.ok+acc.zoneMs.caution+acc.zoneMs.lack;
+    var pct=function(z){ return totalMs>0?fmt(acc.zoneMs[z]/totalMs*100,0):"0"; };
+    var detail="평균 "+n+"× 순위 "+fmt(avgN,2)+" · 평균 "+n+"× SNR "+fmt(acc.snrN/acc.n,1)+"dB · 평균 "+n+"× 레벨 "+fmt(acc.bandN/acc.n,1)+"dB"+
+               " · 평균 1× 레벨 "+fmt(acc.band1/acc.n,1)+"dB · 평균 차이 "+signed(acc.gapDb/acc.n,1)+"dB"+
+               " · 구간 시간 비율 면압 과다 "+pct("over")+"% / 적정 "+pct("ok")+"% / 접촉 부족 주의 "+pct("caution")+"% / 접촉 부족 "+pct("lack")+"%"+
+               " · 참고: 평균 "+m+"× 순위 "+fmt(avg2N,2)+" · 평균 "+m+"×/"+n+"× 비율 "+fmt(Math.pow(10,(acc.ratioDb/acc.n)/10),2)+"× · 측정 "+els.kTime.textContent;
     if(baseline && !baselineMismatch()){
       detail+=" · 기준선 대비 평균 "+n+"× 대역 "+signed(acc.bandN/acc.n-baseline.bandN,1)+"dB, "+m+"× 대역 "+signed(acc.band2N/acc.n-baseline.band2N,1)+"dB";
     } else if(baseline){
       detail+=" · 기준선 조건(홀·블레이드 수)이 현재 설정과 달라 기준선 비교·마모 판정은 적용하지 않았습니다";
     }
-    if(wearActive)     setVerdict("warn","최종 판정: 접촉 약화·마모 의심 (하한 판정)", detail+" · "+n+"×/"+m+"× 대역 레벨이 기준선보다 하한값 이상 낮은 상태가 10초 이상 지속됐습니다.");
-    else if(avg2N<2.0) setVerdict("bad","최종 판정: 위험 (Rank 3) — "+m+"×BPF 과부하", detail);
-    else if(avgN<1.5)  setVerdict("warn","최종 판정: 주의 (Rank 2) — "+n+"×BPF 부하 증가", detail);
-    else               setVerdict("ok","최종 판정: 정상 (Rank 1) — 부하 안정", detail);
+    if(wearActive) detail+=" · 보조 경고: "+n+"×/"+m+"× 대역 레벨이 기준선보다 하한값 이상 낮은 상태가 10초 이상 지속됐습니다 (홀 막힘·접촉 약화 의심).";
+    setVerdict(zi.cls, "최종 판정: "+zi.short, detail);
   }
 
   els.btnMic.addEventListener("click", function(){
@@ -794,7 +836,7 @@
     renderBaselineInfo(null);
     setStatus("기준선을 삭제했습니다. 마모·접촉 약화 하한 판정은 비활성입니다.", running);
   });
-  ["thrDanger","thrWarn","wearDrop"].forEach(function(id){
+  ["thrDanger","marginDb","wearDrop"].forEach(function(id){
     $(id).addEventListener("input", saveThresholds);
     $(id).addEventListener("change", saveThresholds);
   });
