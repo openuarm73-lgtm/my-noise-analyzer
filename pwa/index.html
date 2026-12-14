@@ -203,7 +203,7 @@
       <span><i style="background:rgba(56,189,248,.35)"></i>캐비테이션 300~2,000Hz</span>
       <span><i style="background:rgba(251,191,36,.4)"></i>접촉 시그니처 4,000~5,000Hz</span>
       <span><i style="background:rgba(248,113,113,.3)"></i>5kHz 이상</span>
-      <span id="legendHot">세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: 7× / 14×BPF</span>
+      <span id="legendHot">세로선: BPF 하모닉 · 점선: RSF/측대역 · 반투명 점선 강조: 7× / 14×BPF</span>
     </div>
   </section>
 
@@ -369,7 +369,7 @@
     els.k14Label.textContent=m+"×BPF SNR / 순위";
     els.kRatioLabel.textContent=m+"×/"+n+"× 에너지 비율 (접촉 단단함)";
     els.ratioTrend.setAttribute("aria-label", m+"×/"+n+"× 비율 최근 추세");
-    els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: "+n+"× / "+m+"×BPF";
+    els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 반투명 점선 강조: "+n+"× / "+m+"×BPF";
     els.tableTitle.textContent="성분별 SNR (BPF 1×~"+s.maxMult+"× 순위)";
     els.noteDanger.innerHTML='<span class="r">위험 (Rank 3)</span> — '+m+'×BPF 순위 1위이고 SNR이 위험 임계값(기본 15dB, 위에서 조정 가능)을 초과 ('+m+'×BPF 과부하). 측정 종료 시 평균 '+m+'× 순위 &lt; 2.0이면 최종 위험.';
     els.noteWarn.innerHTML='<span class="o">주의 (Rank 2)</span> — '+n+'×BPF 1위이고 SNR이 주의 임계값(기본 10dB, 위에서 조정 가능)을 초과 (부하 증가), 또는 '+m+'×BPF 1위. 종료 시 평균 '+n+'× 순위 &lt; 1.5이면 최종 주의.';
@@ -657,20 +657,25 @@
       g.fillStyle="#6f81ad"; g.font="13px sans-serif"; g.textAlign="center";
       g.fillText("분석을 시작하면 스펙트럼이 표시됩니다", W/2, padT+plotH/2);
     }
-    // 성분 세로선
+    // 성분 세로선: 피크 형태가 보이도록 지배 배수는 반투명 점선으로 표시
     components(s).forEach(function(c){
       if(c.freq>maxF) return;
       var cx=x(c.freq), hot=(c.mult===s.n||c.mult===s.m);
       g.beginPath();
-      g.setLineDash(c.kind==="bpf"?[]:[4,4]);
-      g.strokeStyle = c.mult===s.m?"rgba(248,113,113,0.95)":(c.mult===s.n?"rgba(251,191,36,0.95)":
-                      (c.kind==="bpf"?"rgba(129,140,248,0.55)":"rgba(159,176,216,0.45)"));
-      g.lineWidth = hot?2.2:1;
+      g.setLineDash(hot?[6,5]:(c.kind==="bpf"?[]:[3,5]));
+      g.strokeStyle = c.mult===s.m?"rgba(248,113,113,0.52)":(c.mult===s.n?"rgba(251,191,36,0.52)":
+                      (c.kind==="bpf"?"rgba(129,140,248,0.30)":"rgba(159,176,216,0.27)"));
+      g.lineWidth = hot?1.3:0.8;
       g.moveTo(cx,padT); g.lineTo(cx,padT+plotH); g.stroke();
       g.setLineDash([]);
       if(hot){
-        g.fillStyle=c.mult===s.m?"#f87171":"#fbbf24"; g.font="bold 12px sans-serif"; g.textAlign="center";
-        g.fillText(c.label, Math.max(30,Math.min(W-30,cx)), padT-7);
+        g.font="bold 12px sans-serif"; g.textAlign="center";
+        var labelW=g.measureText(c.label).width+10;
+        var labelX=Math.max(labelW/2+2,Math.min(W-labelW/2-2,cx));
+        g.fillStyle="rgba(10,17,40,0.72)";
+        g.fillRect(labelX-labelW/2,padT-21,labelW,16);
+        g.fillStyle=c.mult===s.m?"#f87171":"#fbbf24";
+        g.fillText(c.label, labelX, padT-8);
       }
     });
   }
