@@ -32,7 +32,7 @@
   .hd{display:flex;flex-direction:column;gap:4px;margin:0 0 8px;position:relative}
   .hdrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .hdrow h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hint{font-family:var(--mono);font-size:10.5px;color:var(--faint);line-height:1.45}
+  .hint{font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   details.help{flex:none}
   details.help>summary{list-style:none;cursor:pointer;font-size:11.5px;color:var(--muted);
     border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 10px;white-space:nowrap}
@@ -48,7 +48,7 @@
   .helpbody .r{color:var(--red);font-weight:700}.helpbody .o{color:var(--orange);font-weight:700}.helpbody .g{color:var(--green);font-weight:700}
 
   /* 조작 바 */
-  .bar{padding:10px}
+  .bar{padding:8px 9px}
   .rpmrow{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-width:0}
   .rpmbox{display:flex;align-items:center;gap:6px;flex:0 1 132px;min-width:0}
   .rpmbox>span{font-size:11.5px;color:var(--muted);flex:none}
@@ -70,17 +70,34 @@
   button.danger{background:#7f1d1d;border-color:#b91c1c;color:#fff}
   .filebtn{position:relative;border-style:dashed;border-color:#3b5496;background:var(--bg2)}
   .filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-  .status{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.5;overflow-wrap:anywhere}
+  .status{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint);margin-right:6px;vertical-align:1px}
   .status.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
 
-  /* 판정 배너 */
-  .verdict{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);margin-bottom:8px}
-  .verdict .big{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
-  .verdict .small{color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5;font-family:var(--mono);overflow-wrap:anywhere}
-  .verdict.ok{border-color:#065f46;background:#0b2e2a}.verdict.ok .big{color:var(--green)}
-  .verdict.warn{border-color:#92400e;background:#33230a}.verdict.warn .big{color:var(--orange)}
-  .verdict.bad{border-color:#991b1b;background:#3a1014}.verdict.bad .big{color:var(--red)}
+  /* 판정 배너 (콤팩트) */
+  .verdict{border-radius:11px;padding:7px 9px;border:1px solid var(--line);background:var(--panel);margin-bottom:8px}
+  .vrow{display:flex;align-items:center;gap:8px;min-width:0}
+  .badge{flex:none;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#1e2b52;
+    color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
+  .vdiffs{margin-left:auto;display:flex;gap:9px;font-family:var(--mono);font-size:11px;font-weight:700;
+    color:var(--muted);white-space:nowrap;overflow:hidden}
+  .vdiffs span.ok{color:var(--green)}.vdiffs span.warn{color:var(--orange)}.vdiffs span.bad{color:var(--red)}
+  .vline{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45;font-family:var(--mono);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vline.wrap{white-space:normal;overflow:visible;text-overflow:clip}
+  .verdict.ok{border-color:#065f46;background:#0b2e2a}.verdict.ok .badge{background:#0f3d33;color:var(--green)}
+  .verdict.warn{border-color:#92400e;background:#33230a}.verdict.warn .badge{background:#4a3306;color:var(--orange)}
+  .verdict.bad{border-color:#991b1b;background:#3a1014}.verdict.bad .badge{background:#4d1418;color:var(--red)}
+
+  /* 그래프 (추이 + 스펙트럼) */
+  .charts{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 8px 8px}
+  .charthead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;min-width:0}
+  .charthead h2{font-size:11.5px;margin:0;white-space:nowrap}
+  .charthead .clue{font-size:9.5px;color:var(--faint);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+  .charthead .clue b{font-weight:800}
+  canvas#trend{display:block;width:100%;height:142px;background:#081026;border:1px solid var(--line);border-radius:9px}
+  canvas#spec{display:block;width:100%;height:150px;background:#081026;border:1px solid var(--line);border-radius:9px}
 
   /* 면압 조절 가이드 */
   .guide{padding:9px 10px}
@@ -96,11 +113,13 @@
   .ginstr{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid #1d2c55;padding-top:6px}
 
   /* 핵심 지표 */
-  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 9px;min-width:0}
-  .kpi .k{font-size:10px;color:var(--muted);margin-bottom:3px;line-height:1.3;overflow-wrap:anywhere}
-  .kpi .val{font-family:var(--mono);font-size:15.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-  .kpi .s{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-width:0}
+  .kpi .k{font-size:9.5px;color:var(--muted);margin-bottom:2px;line-height:1.3;overflow-wrap:anywhere}
+  .kpi .val{font-family:var(--mono);font-size:14.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+  .kpi .s{font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+  .extra{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+  .extra .kpi .val{font-size:13px}
   .kpi .s .w{color:var(--orange);font-weight:700}.kpi .s .b{color:var(--red);font-weight:700}.kpi .s .g{color:var(--green);font-weight:700}
   .kpi.hot7{border-color:#7a520e}.kpi.hot14{border-color:#8b1a1a}
 
@@ -118,8 +137,7 @@
   .toggle.long{white-space:normal;line-height:1.45;align-items:flex-start;margin-top:8px}
   .toggle.long input{margin-top:1px;flex:none}
   .toggle input{width:17px;height:17px;accent-color:var(--accent);min-height:auto}
-  canvas#spec{display:block;width:100%;height:300px;background:#081026;border:1px solid var(--line);border-radius:9px}
-  .legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:10px;color:var(--faint);margin-top:6px;line-height:1.45}
+  .legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:9.5px;color:var(--faint);margin-top:4px;line-height:1.35}
   .legend i{display:inline-block;width:11px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 
   /* details 패널 */
@@ -156,14 +174,52 @@
   .hist .row{border-bottom:1px solid #1d2c55;padding:4px 0}
   .hist .z-ok{color:var(--green);font-weight:700}.hist .z-bad{color:var(--red);font-weight:700}.hist .z-warn{color:var(--orange);font-weight:700}
 
+  /* 주파수별 점검 참고 */
+  .sumbadge{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#1e2b52;
+    color:var(--muted);white-space:nowrap;margin-left:auto}
+  .sumbadge.ok{background:#0f3d33;color:var(--green)}
+  .sumbadge.warn{background:#4a3306;color:var(--orange)}
+  .sumbadge.bad{background:#4d1418;color:var(--red)}
+  .fr{padding:6px 0;border-top:1px solid #1d2c55;overflow-wrap:anywhere}
+  .fr:first-of-type{border-top:none}
+  .frhead{display:flex;align-items:center;gap:5px;min-width:0}
+  .frhead .frname{font-size:11px;font-weight:800;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fr .ft{flex:none;display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;white-space:nowrap}
+  .ft.cav{background:rgba(56,189,248,.16);color:#7dd3fc}
+  .ft.side{background:rgba(251,191,36,.16);color:#fbbf24}
+  .ft.low{background:rgba(129,140,248,.18);color:#c7d2fe}
+  .ft.gear{background:rgba(248,113,113,.16);color:#fca5a5}
+  .ft.limit{background:#22305c;color:#9fb0d8}
+  .fbadge{flex:none;margin-left:auto;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#22305c;color:var(--muted)}
+  .fbadge.ok{background:#0f3d33;color:var(--green)}
+  .fbadge.warn{background:#4a3306;color:var(--orange)}
+  .fbadge.bad{background:#4d1418;color:var(--red)}
+  .frval{font-family:var(--mono);font-size:10.5px;color:var(--text);margin-top:2px;line-height:1.45}
+  .frwhy{font-size:10.5px;color:var(--faint);line-height:1.45;margin-top:2px}
+  .refcalc{font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.7;margin-top:6px;border-top:1px solid #1d2c55;padding-top:6px;overflow-wrap:anywhere}
+  .refcalc b{color:var(--accent);font-weight:700}
+  .refcalc .k{color:var(--muted)}
+  .note{font-size:10px;color:var(--muted);line-height:1.5;background:#141f3f;border:1px solid #24365f;
+    border-radius:9px;padding:6px 8px;margin:0 0 6px}
+  .note b{color:#fde68a}
+
   @media (min-width:760px){
     .wrap{padding:16px 16px 34px}
     h1{font-size:22px}
-    canvas#spec{height:360px}
-    .kpis{grid-template-columns:repeat(3,1fr)}
+    canvas#trend{height:190px}
+    canvas#spec{height:260px}
+    .kpis{grid-template-columns:repeat(4,1fr)}
+    .extra{grid-template-columns:repeat(3,1fr)}
+    .kpi{padding:8px 10px}
+    .kpi .k{font-size:10.5px}.kpi .val{font-size:16px}.kpi .s{font-size:10.5px}
+    .extra .kpi .val{font-size:15px}
+    .charthead h2{font-size:13px}
+    .charthead .clue{font-size:10.5px}
     .settings{grid-template-columns:repeat(4,1fr)}
-    .verdict .big{font-size:22px}
-    .verdict .small{font-size:12.5px}
+    .badge{font-size:13px;padding:4px 11px}
+    .vdiffs{font-size:12.5px}
+    .vline{font-size:11.5px}
+    .legend{font-size:10.5px}
     table{font-size:13px}
   }
 </style>
@@ -183,6 +239,8 @@
             <li><span class="r">면압 과다</span>: 7×−1× 차이가 여유값(기본 +3dB)을 넘는데 7× SNR이 임계값(기본 15dB)을 초과하거나, 14×가 7×보다 강하면서 14× SNR이 임계값을 넘는 상태입니다(과다 충격 포함).</li>
             <li><span class="r">접촉 부족</span>: 7×−1× 차이가 0dB 이하. 면압을 더 낮추면 안 됩니다. 여유값 이내면 <span class="o">접촉 부족 주의</span>.</li>
             <li><span class="g">적정 구간</span>: 그 사이. 같은 상태가 10초 이상 지속될 때 확정됩니다.</li>
+            <li><b>시간 추이</b>: 최근 60초 동안 1×·7×·14× 대역 레벨을 겹쳐 그립니다. 14× 선이 내려오고 7× 선이 1×+여유값(+3dB) 점선에 닿는 자리가 면압을 멈출 자리입니다.</li>
+            <li><b>주파수별 점검 참고(맨 아래)</b>: RSF 고조파 비율로 정렬·풀림·칼날 편마모를 1차 선별합니다. SKF 진동 진단 비율과 펌프 음향 문헌을 참고한 값이며, 마이크 거리·배경소음에 따라 dB가 달라지므로 의심 시 진동계·육안 점검으로 최종 확인하세요.</li>
             <li><b>추가 진단</b>: 4,000~5,000Hz 고정 접촉 마찰 공진 대역(US 5,330,340 A), BPF ±1×RSF 측대역(편마모·축 흔들림, BPF 대비 −10dB 이내로 올라오면 주의). 측대역은 BPF 본체 누설과 섞이지 않도록 16,384 크기 FFT로 따로 재고, 같은 폭으로 잰 BPF 본체와 비교합니다. 최근 20초 헌팅 변동폭(max−min), 300~2,000Hz 캐비테이션 대역.</li>
             <li><b>판정 구조의 근거</b>: 접촉 신호에 상한·하한을 두는 구조는 US20190184590A1(상한 초과 = 접촉압 과다, 하한 미만 = 마모·접촉 상실, 기준값은 기계별 교정), 접촉 시그니처가 접촉압에 비례한다는 것은 EP 0632758B1에서 가져왔습니다. 임계값·여유값·지속시간 같은 숫자는 특허 값이 아니라 <b>현장 조정값</b>이므로 실측으로 맞춰 쓰세요.</li>
             <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 포화로 값이 왜곡됩니다. RMS −60dBFS 미만이 계속되면 신호가 약해 판정이 불안정합니다.</li>
@@ -214,9 +272,41 @@
   </section>
 
   <div class="verdict" id="verdict" role="status" aria-live="polite">
-    <div class="big" id="vBig">측정 대기 중</div>
-    <div class="small" id="vSmall">분석을 시작하면 지배 배수 n×BPF 피크의 구간으로 실시간 판정합니다.</div>
+    <div class="vrow">
+      <span class="badge" id="vBig">측정 대기</span>
+      <span class="vdiffs"><span id="vGap7">7×−1× —</span><span id="vGap14">14×−7× —</span></span>
+    </div>
+    <div class="vline" id="vSmall">분석을 시작하면 지배 배수 n×BPF 피크의 구간으로 실시간 판정합니다.</div>
   </div>
+
+  <section class="charts" aria-label="실시간 그래프">
+    <div class="chartbox">
+      <div class="charthead">
+        <h2>시간 추이 · 최근 60초</h2>
+        <span class="clue" id="trendClue">1× 점선 · 7× · 14× 실선 · 1×+3dB 기준</span>
+      </div>
+      <canvas id="trend" aria-label="최근 60초 1×·7×·14×BPF 대역 레벨 실시간 추이 그래프"></canvas>
+    </div>
+    <div class="chartbox">
+      <div class="charthead">
+        <h2>주파수 스펙트럼</h2>
+        <label class="toggle"><input type="checkbox" id="bands" checked> 대역 음영</label>
+      </div>
+      <canvas id="spec" aria-label="실시간 주파수 스펙트럼 그래프"></canvas>
+      <div class="legend">
+        <span><i style="background:rgba(56,189,248,.35)"></i>캐비테이션 300–2,000Hz</span>
+        <span><i style="background:rgba(251,191,36,.4)"></i>접촉 시그니처 4,000–5,000Hz</span>
+        <span id="legendHot">세로선: BPF 하모닉 · 점선: RSF/측대역</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="핵심 순위·차이">
+    <div class="kpi hot7"><div class="k" id="kRank7K">7× 순위·SNR</div><div class="val" id="kRank7">—</div><div class="s" id="kRank7S">측정 대기</div></div>
+    <div class="kpi hot14"><div class="k" id="kRank14K">14× 순위·SNR</div><div class="val" id="kRank14">—</div><div class="s" id="kRank14S">측정 대기</div></div>
+    <div class="kpi"><div class="k" id="kGapK">7×−1× 차이</div><div class="val" id="kGap">—</div><div class="s" id="kGapS">구간 위치</div></div>
+    <div class="kpi"><div class="k" id="k147K">14×−7× 차이</div><div class="val" id="k147">—</div><div class="s" id="k147S">미는 정도</div></div>
+  </section>
 
   <section class="guide panel" aria-label="면압 조절 가이드">
     <div class="gtitle">면압 조절 가이드 <span>14×로 내리고 7×−1×로 멈춘다</span></div>
@@ -231,36 +321,20 @@
     <div class="ginstr" id="gInstr">면압을 내리면 ①이 0dB 아래로 내려가고, ②가 +3dB 아래로 오면 그 자리에서 멈춥니다.</div>
   </section>
 
-  <section class="kpis" aria-label="핵심 지표">
-    <div class="kpi"><div class="k" id="kGapK">7×−1× 차이</div><div class="val" id="kGap">—</div><div class="s" id="kGapS">구간 위치</div></div>
-    <div class="kpi"><div class="k" id="k147K">14×−7× 차이</div><div class="val" id="k147">—</div><div class="s" id="k147S">미는 정도</div></div>
-    <div class="kpi"><div class="k" id="kSnrK">7× / 14× SNR</div><div class="val" id="kSnr">—</div><div class="s" id="kSnrS">순위 —</div></div>
-    <div class="kpi"><div class="k">실시간 추적 RPM</div><div class="val" id="kRpm">—</div><div class="s" id="kRpmS">자동 추적 대기</div></div>
-    <div class="kpi"><div class="k">4~5kHz 공진 · 20초 헌팅폭</div><div class="val" id="kRes">—</div><div class="s" id="kResS">7× 폭 —</div></div>
-    <div class="kpi"><div class="k">캐비테이션 / 측대역</div><div class="val" id="kCav">—</div><div class="s" id="kCavS">측대역 —</div></div>
-  </section>
-
   <section class="panel ab" aria-label="A/B 스냅샷">
     <div class="abhead"><span>A/B 스냅샷 (조정 전 ↔ 후)</span>
       <button type="button" class="chip" id="btnA">📌 조정 전(A) 저장</button></div>
     <div class="abbody" id="abBody">측정 중에 “조정 전(A) 저장”을 누르면, 그 뒤 현재 값(B)과의 차이(14× Δ · 7×−1× Δ · 4~5kHz Δ)를 바로 보여 줍니다.</div>
   </section>
 
+  <section class="extra" aria-label="추가 지표">
+    <div class="kpi"><div class="k">실시간 RPM</div><div class="val" id="kRpm">—</div><div class="s" id="kRpmS">자동 추적 대기</div></div>
+    <div class="kpi"><div class="k">4~5kHz 공진</div><div class="val" id="kRes">—</div><div class="s" id="kResS">헌팅폭 —</div></div>
+    <div class="kpi"><div class="k">캐비테이션</div><div class="val" id="kCav">—</div><div class="s" id="kCavS">측대역 —</div></div>
+  </section>
+
   <div class="alert wear" id="wearAlert" role="alert"></div>
   <div class="alert level" id="levelAlert" role="alert"></div>
-
-  <section class="panel" aria-label="스펙트럼">
-    <div class="canvashead">
-      <h2>주파수 스펙트럼</h2>
-      <label class="toggle"><input type="checkbox" id="bands" checked> 대역 음영</label>
-    </div>
-    <canvas id="spec" aria-label="실시간 주파수 스펙트럼 그래프"></canvas>
-    <div class="legend">
-      <span><i style="background:rgba(56,189,248,.35)"></i>캐비테이션 300~2,000Hz</span>
-      <span><i style="background:rgba(251,191,36,.4)"></i>접촉 시그니처 4,000~5,000Hz</span>
-      <span id="legendHot">세로선: BPF 하모닉 · 점선: RSF/측대역</span>
-    </div>
-  </section>
 
   <details class="panel" id="detSettings">
     <summary>상세 설정</summary>
@@ -328,6 +402,40 @@
     <div class="derived" id="tableFoot"></div>
   </details>
 
+  <details class="panel" id="detRef" open>
+    <summary><span>🔧 주파수별 기계 이상 점검 참고 (소리 진단)</span><span class="sumbadge idle" id="refSumBadge">대기</span></summary>
+    <div class="note">※ SKF 진동 진단 비율 및 펌프 음향 문헌을 참고한 <b>1차 의심 선별용</b>입니다. 마이크 거리·배경소음에 따라 dB가 달라지므로 의심 시 진동계·육안 점검으로 최종 확인하세요.</div>
+    <div class="fr" id="frCav">
+      <div class="frhead"><span class="ft cav">300–2,000Hz</span><b class="frname">캐비테이션 · 공기 혼입</b><span class="fbadge idle" id="frCavB">대기</span></div>
+      <div class="frval" id="frCavV">측정 대기</div>
+      <div class="frwhy" id="frCavW">300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).</div>
+    </div>
+    <div class="fr" id="frSide">
+      <div class="frhead"><span class="ft side" id="refRsf1">1×RSF</span><b class="frname">칼날 이빠짐 · 축 편심 (BPF±1×RSF 측대역)</b><span class="fbadge idle" id="frSideB">대기</span></div>
+      <div class="frval" id="frSideV">측정 대기</div>
+      <div class="frwhy" id="frSideW">BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·커터 축 편심으로 봅니다.</div>
+    </div>
+    <div class="fr" id="frAlign">
+      <div class="frhead"><span class="ft low">2×RSF</span><b class="frname">축 정렬 불량 (저주파 고조파)</b><span class="fbadge idle" id="frAlignB">대기</span></div>
+      <div class="frval" id="frAlignV">측정 대기</div>
+      <div class="frwhy" id="frAlignW">2×RSF가 1×RSF 대비 −6dB(약 50%) 이상이면 주의, 1×보다 크면(+3.5dB, 150%↑) 강한 정렬 불량으로 봅니다(SKF 비율 기준).</div>
+    </div>
+    <div class="fr" id="frBolt">
+      <div class="frhead"><span class="ft low" id="refRsf234">2~4×RSF</span><b class="frname">볼트 · 베이스 풀림</b><span class="fbadge idle" id="frBoltB">대기</span></div>
+      <div class="frval" id="frBoltV">측정 대기</div>
+      <div class="frwhy" id="frBoltW">2·3·4·5×RSF 중 3개 이상이 1×RSF 대비 −14dB(약 20%) 이상으로 함께 오르면 볼트·베이스 풀림으로 봅니다.</div>
+    </div>
+    <div class="fr">
+      <div class="frhead"><span class="ft gear">기어 잇수×회전수</span><b class="frname">감속기 기어 마모 (참고)</b></div>
+      <div class="frwhy">특정 고주파 피크와 양옆 측대역이 함께 보이면 그 기어의 잇수 × 회전수 부근인지 확인합니다.</div>
+    </div>
+    <div class="fr">
+      <div class="frhead"><span class="ft limit">한계</span><b class="frname">소리로 잡기 어려운 것 (참고)</b></div>
+      <div class="frwhy">베어링 초기 결함은 20kHz 이상 초음파 대역이라 폰 마이크로는 어렵고, 100RPM 이하 저속 설비(멜트 펌프 등 20~50Hz 미만)는 진동센서가 필요합니다.</div>
+    </div>
+    <div class="refcalc" id="rsfRef">현재 설정 기준 RSF —</div>
+  </details>
+
 </div>
 
 <script>
@@ -338,11 +446,14 @@
     rpm:$("rpm"), blades:$("blades"), holes:$("holes"), fft:$("fft"), maxfreq:$("maxfreq"),
     maxfreqAuto:$("maxfreqAuto"), hunting:$("hunting"), autoTrack:$("autoTrack"),
     hint:$("hint"), derived:$("derived"), status:$("status"),
-    verdict:$("verdict"), vBig:$("vBig"), vSmall:$("vSmall"),
+    verdict:$("verdict"), vBig:$("vBig"), vSmall:$("vSmall"), vGap7:$("vGap7"), vGap14:$("vGap14"),
     g147v:$("g147v"), g147s:$("g147s"), g71v:$("g71v"), g71s:$("g71s"), gInstr:$("gInstr"),
     kGap:$("kGap"), kGapS:$("kGapS"), kGapK:$("kGapK"),
     k147:$("k147"), k147S:$("k147S"), k147K:$("k147K"),
-    kSnr:$("kSnr"), kSnrS:$("kSnrS"), kSnrK:$("kSnrK"),
+    kRank7:$("kRank7"), kRank7S:$("kRank7S"), kRank7K:$("kRank7K"),
+    kRank14:$("kRank14"), kRank14S:$("kRank14S"), kRank14K:$("kRank14K"),
+    trend:$("trend"), trendClue:$("trendClue"), rsfRef:$("rsfRef"), refRsf1:$("refRsf1"), refRsf234:$("refRsf234"),
+    refSumBadge:$("refSumBadge"),
     kRpm:$("kRpm"), kRpmS:$("kRpmS"),
     kRes:$("kRes"), kResS:$("kResS"),
     kCav:$("kCav"), kCavS:$("kCavS"),
@@ -368,6 +479,9 @@
   var zoneCandidate=null, zoneConfirmed=null, zoneSince=0, lastFrameAt=0;
   var trackedBpf=0;
   var huntBuf=[]; // {t, h7, res}
+  var trendBuf=[]; // {t, l1, l7, l14} — 최근 60초 대역 레벨 추이
+  var TREND_MS=60000;
+  var SNAP_MS=200;
   var snapA=null;
   var lastStatusAt=0;
   var wakeLock=null;
@@ -441,8 +555,10 @@
     els.marginLabel.textContent="접촉 부족 주의 여유값 — "+n+"×−1× 차이 (dB)";
     els.kGapK.textContent=n+"×−1× 차이";
     els.k147K.textContent=m+"×−"+n+"× 차이";
-    els.kSnrK.textContent=n+"× / "+m+"× SNR";
-    els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: "+n+"× / "+m+"×BPF";
+    els.kRank7K.textContent=n+"× 순위·SNR";
+    els.kRank14K.textContent=m+"× 순위·SNR";
+    els.trendClue.innerHTML="<b style=\"color:#7dd3fc\">1×</b> 점선 · <b style=\"color:#fbbf24\">"+n+"×</b> · <b style=\"color:#f87171\">"+m+"×</b> 실선 · 1×+"+fmt(thresholds().margin,1)+"dB 기준";
+    els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: 1×/"+n+"×/"+m+"×BPF";
     els.tableTitle.textContent="성분별 SNR 표 (BPF 1×~"+s.maxMult+"× 순위)";
     els.g147v.setAttribute("aria-label", m+"× − "+n+"× 차이");
     if(!running) els.vSmall.textContent="분석을 시작하면 "+n+"×BPF 피크의 구간(면압 과다 / 적정 / 접촉 부족)으로 실시간 판정합니다. "+m+"×는 참고 지표입니다.";
@@ -450,14 +566,25 @@
   function renderDerived(){
     var s=settings();
     renderLabels(s);
-    els.hint.textContent=fmt(s.rpm,0)+" RPM · 블레이드 "+s.blades+" · 다이 홀 "+s.holes+
-      " → 1× "+fmt(s.bpf,1)+"Hz · "+s.n+"× "+fmt(s.bpf*s.n,1)+"Hz · "+s.m+"× "+fmt(s.bpf*s.m,1)+"Hz · RSF "+fmt(s.rsf,2)+"Hz";
+    els.hint.textContent=fmt(s.rpm,0)+"rpm · 1× "+fmt(s.bpf,1)+"Hz · "+s.n+"× "+fmt(s.bpf*s.n,1)+"Hz · "+s.m+"× "+fmt(s.bpf*s.m,1)+"Hz";
     els.derived.innerHTML="RSF <b>"+fmt(s.rsf,2)+" Hz</b> · BPF <b>"+fmt(s.bpf,1)+" Hz</b> · 지배 배수 n = 홀 "+s.holes+" ÷ 블레이드 "+s.blades+" = <b>"+fmt(s.ratio,2)+
       "</b> → 판정 <b>"+s.n+"×/"+s.m+"×</b> · "+s.n+"×BPF <b>"+fmt(s.bpf*s.n,1)+" Hz</b> · "+s.m+"×BPF <b>"+fmt(s.bpf*s.m,1)+
       " Hz</b> · 표시 상한 <b>"+fmt(s.maxF,0)+" Hz</b>";
     els.tableFoot.textContent="SNR은 대역 신호 에너지 ÷ 대역 잡음 에너지("+s.n+"×·"+s.m+"× 대역폭 정규화)입니다. 대역폭이 넓은 고주파에서 SNR이 부풀지 않도록 분모를 빈 수만큼 곱해 계산합니다.";
+    els.refRsf1.textContent="1×RSF "+fmt(s.rsf,1)+"Hz";
+    els.refRsf234.textContent="2~5×RSF "+fmt(s.rsf*2,0)+"–"+fmt(s.rsf*5,0)+"Hz";
+    els.rsfRef.innerHTML="현재 설정 기준(RPM "+fmt(s.rpm,0)+"+블레이드 "+s.blades+"개) — 1×RSF <b>"+fmt(s.rsf,1)+"Hz</b> · 2×RSF <b>"+fmt(s.rsf*2,1)+
+      "Hz</b> · 3×RSF <b>"+fmt(s.rsf*3,1)+"Hz</b> · 4×RSF <b>"+fmt(s.rsf*4,1)+"Hz</b> · BPF−1×RSF <b>"+fmt(s.bpf-s.rsf,1)+
+      "Hz</b> · BPF+1×RSF <b>"+fmt(s.bpf+s.rsf,1)+"Hz</b>";
     renderBaselineInfo(null);
-    if(!running){ initTable(); drawSpectrum(null, s, null); }
+    if(!running){
+      initTable(); drawSpectrum(null, s, null); drawTrend(0);
+      refRow("frCav","idle","측정 대기","300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).");
+      refRow("frSide","idle","측정 대기","BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·커터 축 편심으로 봅니다.");
+      refRow("frAlign","idle","측정 대기","2×RSF가 1×RSF 대비 −6dB(약 50%) 이상이면 주의, 1×보다 크면(+3.5dB, 150%↑) 강한 정렬 불량으로 봅니다(SKF 비율 기준).");
+      refRow("frBolt","idle","측정 대기","2·3·4·5×RSF 중 3개 이상이 1×RSF 대비 −14dB(약 20%) 이상으로 함께 오르면 볼트·베이스 풀림으로 봅니다.");
+      els.refSumBadge.className="sumbadge idle"; els.refSumBadge.textContent="대기";
+    }
   }
 
   function setStatus(msg, live){
@@ -500,6 +627,21 @@
     var lo=Math.max(0, Math.floor(f0/binHz)), hi=Math.min(N-1, Math.ceil(f1/binHz)), sum=0, peak=-Infinity;
     for(var i=lo;i<=hi;i++){ sum+=pow[i]; if(freqData[i]>peak) peak=freqData[i]; }
     return { db:10*Math.log10(Math.max(sum,1e-12)), peakDb:peak };
+  }
+  // 광대역 상승 판단 — 대역 안 빈 중앙값 vs 전체 스펙트럼 중앙값(단일 톤에 속지 않게)
+  function bandBroadband(db, binHz, f0, f1){
+    var N=db.length;
+    var lo=Math.max(1, Math.floor(f0/binHz)), hi=Math.min(N-1, Math.ceil(f1/binHz));
+    if(hi<=lo) return {db:-Infinity, med:-Infinity, excess:0, n:0};
+    var arr=[], sum=0, i;
+    for(i=lo;i<=hi;i++){ arr.push(db[i]); sum+=Math.pow(10,db[i]/10); }
+    var srt=arr.slice().sort(function(a,b){return a-b;});
+    var med=srt[Math.floor(srt.length/2)];
+    var all=[], lo2=Math.max(1, Math.floor(100/binHz));
+    for(i=lo2;i<N;i+=4) all.push(db[i]);
+    all.sort(function(a,b){return a-b;});
+    var gmed=all.length?all[Math.floor(all.length/2)]:med;
+    return {db:10*Math.log10(Math.max(sum,1e-12)), med:med, gmed:gmed, excess:med-gmed, n:arr.length};
   }
   // ±10% 안에서 실제 1×BPF 피크를 찾아 RPM을 따라감
   function trackBpf(s, binHz, N){
@@ -547,7 +689,8 @@
     var body=measureRow(sbData, sbPow, sbBinHz, {label:"BPF본체", kind:"body", freq:eff.bpf}, s, capHalf);
     var res=bandLevel(4000,5000,binHz,N);
     var cav=bandLevel(300,2000,binHz,N);
-    return {rows:rows, bpfRows:bpfRows, binHz:binHz, eff:eff, res:res, cav:cav, body:body, sbCap:capHalf};
+    var cavStat=bandBroadband(freqData, binHz, 300, 2000);
+    return {rows:rows, bpfRows:bpfRows, binHz:binHz, eff:eff, res:res, cav:cav, cavStat:cavStat, body:body, sbCap:capHalf};
   }
 
   /* ---------- 판정 ---------- */
@@ -657,10 +800,19 @@
   }
 
   /* ---------- 렌더 ---------- */
-  function setVerdict(cls, big, small){
-    els.verdict.className="verdict "+cls;
-    els.vBig.textContent=big;
-    els.vSmall.textContent=small;
+  function setVerdict(cls, badge, line, wrap){
+    els.verdict.className="verdict"+(cls?" "+cls:"");
+    els.vBig.textContent=badge;
+    els.vSmall.textContent=line||"";
+    els.vSmall.className="vline"+(wrap?" wrap":"");
+  }
+  function refRow(id, state, val, why){
+    var b=$(id+"B"), v=$(id+"V"), w=$(id+"W");
+    if(!b||!v||!w) return;
+    b.className="fbadge "+state;
+    b.textContent=state==="ok"?"정상":(state==="warn"?"주의":(state==="bad"?"의심":"대기"));
+    v.textContent=val;
+    w.textContent=why;
   }
   function render(res, s){
     var byMult={}; res.bpfRows.forEach(function(r){ byMult[r.mult]=r; });
@@ -671,6 +823,7 @@
     var dt=lastFrameAt?Math.min(1000, nowMs-lastFrameAt):0; lastFrameAt=nowMs;
 
     var zone=zoneOf(rN, r1, r2N, s);
+    if(elapsedBefore+(nowMs-startAt)>800) pushTrend(nowMs, r1.bandDb, rN.bandDb, r2N.bandDb);
     acc.n++; acc.rankN+=rN.rank; acc.rank2N+=r2N.rank; acc.snrN+=rN.snr; acc.snr2N+=r2N.snr;
     acc.bandN+=rN.bandDb; acc.band2N+=r2N.bandDb; acc.band1+=r1.bandDb; acc.gapDb+=gap; acc.d147+=d147;
     acc.res+=res.res.db; acc.cav+=res.cav.db;
@@ -689,14 +842,20 @@
     // 카드 1: 7×−1×
     els.kGap.textContent=signed(gap,1)+" dB";
     var ziLive=zoneInfo(zone,s);
-    els.kGapS.innerHTML=s.n+"× "+fmt(rN.bandDb,1)+"dB · 1× "+fmt(r1.bandDb,1)+"dB · 평균 "+signed(acc.gapDb/acc.n,1)+
-      "dB · <span class=\""+(ziLive.cls==="bad"?"b":(ziLive.cls==="warn"?"w":"g"))+"\">"+ziLive.short+"</span>";
+    els.kGapS.innerHTML="1× "+fmt(r1.bandDb,1)+"dB · 평균 "+signed(acc.gapDb/acc.n,1)+"dB";
     // 카드 2: 14×−7×
     els.k147.textContent=signed(d147,1)+" dB";
     els.k147S.innerHTML=(d147>0?"세게 미는 중":(d147<=-3?"과다 충격 빠짐":"경계"))+" · 평균 "+signed(acc.d147/acc.n,1)+"dB";
-    // 카드 3: SNR
-    els.kSnr.textContent=fmt(rN.snr,1)+" / "+fmt(r2N.snr,1)+" dB";
-    els.kSnrS.textContent="순위 "+rN.rank+"위 / "+r2N.rank+"위 · 임계 "+fmt(thresholds().danger,0)+"dB";
+    // 카드 3·4: 순위·SNR (7× / 14×)
+    els.kRank7.textContent=rN.rank+"위";
+    els.kRank7S.innerHTML="SNR "+fmt(rN.snr,1)+"dB"+(rN.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
+    els.kRank14.textContent=r2N.rank+"위";
+    els.kRank14S.innerHTML="SNR "+fmt(r2N.snr,1)+"dB"+(r2N.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
+    // 상단 콤팩트 요약 (7×−1× / 14×−7×)
+    els.vGap7.textContent=s.n+"×−1× "+signed(gap,1);
+    els.vGap7.className=gap>=thresholds().margin?"ok":(gap>0?"warn":"bad");
+    els.vGap14.textContent=s.m+"×−"+s.n+"× "+signed(d147,1);
+    els.vGap14.className=(d147>0||d147>-3)?"warn":"ok";
     // 카드 4: 추적 RPM
     if(res.eff.off){
       els.kRpm.textContent=fmt(s.rpm,0);
@@ -745,14 +904,51 @@
     els.kResS.innerHTML="20초 헌팅폭 "+s.n+"× "+fmt(w7,1)+"dB · 4–5k "+fmt(wres,1)+"dB";
     lastFrame.hunt7=w7; lastFrame.huntRes=wres; lastFrame.sbRatio=sbRatio;
 
-    // 판정 배너
+    // 주파수별 기계 이상 점검 참고 — 실시간 자동 의심 판정 (SKF 비율 기준)
+    var byLab={};
+    res.rows.forEach(function(r){ byLab[r.label]=r; });
+    var rs1=byLab["1×RSF"], rs2=byLab["2×RSF"], rs3=byLab["3×RSF"], rs4=byLab["4×RSF"], rs5=byLab["5×RSF"];
+    var cavS=res.cavStat, nBad=0, nWarn=0;
+    var count=function(st){ if(st==="bad") nBad++; else if(st==="warn") nWarn++; return st; };
+    // 성분이 '실제로 있다'고 볼 기준: 전체 스펙트럼 중앙값보다 8dB 이상 높은 것만 비율 비교에 쓴다.
+    var gmed=isFinite(cavS.gmed)?cavS.gmed:-110;
+    var live=function(r){
+      if(!r || !isFinite(r.peakDb)) return false;
+      return (r.peakDb-gmed)>=12;
+    };
+    var stCav=count(cavS.excess>=6?"bad":(cavS.excess>=3?"warn":"ok"));
+    refRow("frCav", stCav, "대역(300–2,000Hz) "+fmt(res.cav.db,1)+"dB · 광대역 중앙값 대비 "+signed(cavS.excess,1)+"dB",
+      stCav==="ok"?"저역 광대역이 통째로 올라오지 않았습니다 — 정상 범위":"300–2,000Hz 광대역이 통째로 올라옴 — 펌프 흡입 여과기·수위·에어 유입 확인(문헌 광대역 300~3,000Hz)");
+    var live1=live(rs1), live2=live(rs2);
+    var stSide=count(sbRatio>-10?"bad":(sbRatio>-14?"warn":"ok"));
+    refRow("frSide", stSide, "측대역 - BPF본체 = "+signed(sbRatio,1)+"dB · 1×RSF "+fmt(rs1.target,1)+"Hz "+(live1?fmt(rs1.peakDb,1)+"dB":"신호 약함"),
+      stSide==="ok"?"측대역이 BPF 대비 -10dB 이내로 올라오지 않음 — 정상 범위":"측대역이 BPF 대비 -10dB 이내 — 칼날 편마모·축 편심 의심");
+    var a2=rs2.peakDb-rs1.peakDb;
+    var stAl, whyAl, valAl;
+    if(!live2){ stAl="ok"; whyAl="2×RSF 성분이 약해 기준 미달 — 정상 범위"; valAl="2×RSF 성분 약함"; }
+    else if(!live1){ stAl="warn"; whyAl="1×RSF 성분이 약해 비율 비교 불가 — 2×RSF 단독 상승, 정렬·체결부 확인"; valAl="2×RSF "+fmt(rs2.target,1)+"Hz · 1×RSF 비교 불가"; }
+    else if(a2>3.5){ stAl="bad"; whyAl="2×RSF가 1×RSF보다 큼(150%↑) — 강한 축 정렬 불량 의심"; valAl="2×RSF-1×RSF = "+signed(a2,1)+"dB ("+fmt(rs2.target,1)+"Hz)"; }
+    else if(a2>=-6){ stAl="warn"; whyAl="2×RSF가 1×RSF 대비 -6dB(약 50%) 이상 — 정렬 불량 주의"; valAl="2×RSF-1×RSF = "+signed(a2,1)+"dB ("+fmt(rs2.target,1)+"Hz)"; }
+    else { stAl="ok"; whyAl="2×RSF가 1×RSF 대비 -6dB 밖 — 정상 범위"; valAl="2×RSF-1×RSF = "+signed(a2,1)+"dB ("+fmt(rs2.target,1)+"Hz)"; }
+    count(stAl);
+    refRow("frAlign", stAl, valAl+" · 기준 -6dB↑ 주의 / +3.5dB↑ 의심", whyAl);
+    var hits=0, hStr=[];
+    [rs2,rs3,rs4,rs5].forEach(function(r){
+      var ok=(live1&&live(r)), d=r.peakDb-rs1.peakDb;
+      if(ok && d>=-14) hits++;
+      hStr.push(ok?fmt(d,0):"—");
+    });
+    var stBolt=count(hits>=3?"bad":(hits===2?"warn":"ok"));
+    refRow("frBolt", stBolt, "1×RSF 대비 2·3·4·5×: "+hStr.join("/")+"dB · -14dB↑ "+hits+"개(기준 3개)",
+      stBolt==="ok"?"여러 배수가 함께 오르지 않음 — 정상 범위":(stBolt==="bad"?"2·3·4·5×RSF 중 "+hits+"개가 1× 대비 -14dB 이상 — 볼트·베이스 풀림 의심":"2개 배수만 상승 — 체결부·마모 추가 확인 권장"));
+    els.refSumBadge.className="sumbadge "+(nBad?"bad":(nWarn?"warn":"ok"));
+    els.refSumBadge.textContent=nBad?("의심 "+nBad+(nWarn?" · 주의 "+nWarn:"")):(nWarn?"주의 "+nWarn:"정상");
+
+    // 판정 배너 (콤팩트)
     var zi=zoneInfo(zoneConfirmed||zone, s);
-    var vBig=zoneConfirmed?zi.big:("구간 판정 중 — 현재 "+zi.short);
-    var vSmall=s.n+"×BPF "+fmt(rN.snr,1)+"dB ("+rN.rank+"위) · 대역 "+fmt(rN.bandDb,1)+"dB · 1× "+fmt(r1.bandDb,1)+"dB · 차이 "+signed(gap,1)+"dB · "+
-      s.m+"× "+fmt(r2N.snr,1)+"dB ("+r2N.rank+"위) · BPF "+fmt(res.eff.bpf,1)+"Hz";
-    if(zoneCandidate!==zoneConfirmed)
-      vSmall+=" · 현재 "+ziLive.short+" ("+fmt(zoneHeldMs/1000,0)+"초 / 10초)";
-    setVerdict(zi.cls, vBig, vSmall);
+    var badge=zoneConfirmed?zi.short:zi.short+" 판정 중";
+    var vline=zoneConfirmed?zi.big:("현재 "+ziLive.short+" · "+fmt(zoneHeldMs/1000,0)+"초 / 10초 · "+s.m+"× "+fmt(r2N.snr,1)+"dB · BPF "+fmt(res.eff.bpf,1)+"Hz");
+    setVerdict(zi.cls, badge, vline);
 
     // 면압 조절 가이드
     var gi=guideInfo(d147, gap, s);
@@ -849,11 +1045,11 @@
     }
     components(s, eff).forEach(function(c){
       if(c.freq>maxF || c.freq<=0) return;
-      var cx=x(c.freq), hot=(c.mult===s.n||c.mult===s.m);
+      var cx=x(c.freq), is1=(c.mult===1), hot=(is1||c.mult===s.n||c.mult===s.m);
       g.beginPath();
       g.setLineDash(hot?[6,5]:(c.kind==="bpf"?[]:[3,5]));
-      g.strokeStyle = c.mult===s.m?"rgba(248,113,113,0.55)":(c.mult===s.n?"rgba(251,191,36,0.55)":
-                      (c.kind==="bpf"?"rgba(129,140,248,0.28)":"rgba(159,176,216,0.25)"));
+      g.strokeStyle = c.mult===s.m?"rgba(248,113,113,0.6)":(c.mult===s.n?"rgba(251,191,36,0.6)":
+                      (is1?"rgba(56,189,248,0.7)":(c.kind==="bpf"?"rgba(129,140,248,0.28)":"rgba(159,176,216,0.25)")));
       g.lineWidth = hot?1.2:0.8;
       g.moveTo(cx,padT); g.lineTo(cx,padT+plotH); g.stroke();
       g.setLineDash([]);
@@ -863,9 +1059,94 @@
         var labelX=Math.max(labelW/2+1,Math.min(W-labelW/2-1,cx));
         g.fillStyle="rgba(10,17,40,0.75)";
         g.fillRect(labelX-labelW/2,padT-17,labelW,14);
-        g.fillStyle=c.mult===s.m?"#f87171":"#fbbf24";
+        g.fillStyle=c.mult===s.m?"#f87171":(c.mult===s.n?"#fbbf24":"#7dd3fc");
         g.fillText(c.label, labelX, padT-6);
       }
+    });
+  }
+
+  /* ---------- 시간 추이 (최근 60초) ---------- */
+  function pushTrend(nowMs, l1, l7, l14){
+    if(!isFinite(l1)||!isFinite(l7)||!isFinite(l14)) return;
+    if(l1<-95||l7<-95||l14<-95) return;
+    var last=trendBuf.length?trendBuf[trendBuf.length-1]:null;
+    if(!last || nowMs-last.t>=SNAP_MS) trendBuf.push({t:nowMs,l1:l1,l7:l7,l14:l14});
+    while(trendBuf.length && nowMs-trendBuf[0].t>TREND_MS) trendBuf.shift();
+  }
+  function drawTrend(nowMs){
+    var cv=els.trend;
+    if(!cv) return;
+    var dpr=window.devicePixelRatio||1;
+    var W=cv.clientWidth, H=cv.clientHeight;
+    if(!W||!H) return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    var padL=27,padR=30,padT=9,padB=14, plotW=W-padL-padR, plotH=H-padT-padB;
+    if(plotW<24||plotH<24) return;
+    var mrg=thresholds().margin;
+    var pts=trendBuf;
+    var t1=pts.length?pts[pts.length-1].t:0;
+    if(nowMs) t1=Math.max(t1, nowMs);
+    var t0=t1-TREND_MS;
+    var lo=Infinity, hi=-Infinity;
+    pts.forEach(function(p){
+      var ref=p.l1+mrg;
+      if(p.l1<lo)lo=p.l1; if(p.l7<lo)lo=p.l7; if(p.l14<lo)lo=p.l14; if(ref<lo)lo=ref;
+      if(p.l1>hi)hi=p.l1; if(p.l7>hi)hi=p.l7; if(p.l14>hi)hi=p.l14; if(ref>hi)hi=ref;
+    });
+    if(!isFinite(lo)||!isFinite(hi)){ lo=-90; hi=-40; }
+    if(hi-lo>36) lo=hi-36;
+    if(hi-lo<10){ var mc=(hi+lo)/2; lo=mc-5; hi=mc+5; }
+    lo-=2; hi+=2;
+    var x=function(t){ return padL+plotW*((t-t0)/TREND_MS); };
+    var y=function(v){ return padT+plotH*(1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)); };
+    g.font="9px ui-monospace,monospace"; g.lineWidth=1;
+    for(var i=0;i<=3;i++){
+      var gv=lo+(hi-lo)*i/3, gy=y(gv);
+      g.strokeStyle="rgba(111,129,173,0.18)";
+      g.beginPath(); g.moveTo(padL,gy); g.lineTo(padL+plotW,gy); g.stroke();
+      g.fillStyle="#6f81ad"; g.textAlign="right";
+      g.fillText(fmt(gv,0), padL-4, gy+3);
+    }
+    g.textAlign="center";
+    [[t0,"-60초"],[t0+TREND_MS/2,"-30초"],[t1,"지금"]].forEach(function(p){
+      var gx=x(p[0]);
+      g.strokeStyle="rgba(111,129,173,0.18)";
+      g.beginPath(); g.moveTo(gx,padT); g.lineTo(gx,padT+plotH); g.stroke();
+      g.fillStyle="#6f81ad";
+      g.fillText(p[1], Math.min(W-16,Math.max(padL+13,gx)), H-4);
+    });
+    if(pts.length<2){
+      g.fillStyle="#6f81ad"; g.font="11px sans-serif"; g.textAlign="center";
+      g.fillText("측정을 시작하면 1×·7×·14× 추이가 그려집니다", W/2, padT+plotH/2);
+      return;
+    }
+    // 착지대(1× ~ 1×+margin) 음영
+    g.beginPath();
+    pts.forEach(function(p,i){ var px=x(p.t),py=y(p.l1+mrg); if(i===0) g.moveTo(px,py); else g.lineTo(px,py); });
+    for(var k=pts.length-1;k>=0;k--){ g.lineTo(x(pts[k].t), y(pts[k].l1)); }
+    g.closePath(); g.fillStyle="rgba(251,191,36,0.10)"; g.fill();
+    function line(key,color,width,dash){
+      g.beginPath();
+      pts.forEach(function(p,i){ var px=x(p.t), py=y(key==="ref"?p.l1+mrg:p[key]); if(i===0) g.moveTo(px,py); else g.lineTo(px,py); });
+      g.setLineDash(dash||[]); g.strokeStyle=color; g.lineWidth=width; g.lineJoin="round"; g.stroke(); g.setLineDash([]);
+    }
+    line("ref","rgba(251,191,36,0.6)",1,[2,3]);
+    line("l1","#7dd3fc",1.4,[5,3]);
+    line("l7","#fbbf24",2);
+    line("l14","#f87171",2);
+    var refY=y(pts[0].l1+mrg);
+    g.font="9px ui-monospace,monospace"; g.textAlign="left"; g.fillStyle="rgba(251,191,36,0.85)";
+    g.fillText("1×+"+fmt(mrg,0)+"dB 착지대", padL+3, padT+24);
+    // 오른쪽 현재값
+    var last=pts[pts.length-1], used=[];
+    [["l7","#fbbf24"],["l14","#f87171"],["l1","#7dd3fc"]].forEach(function(it){
+      var vy=y(last[it[0]]);
+      used.forEach(function(u){ if(Math.abs(u-vy)<10) vy=u+10; });
+      vy=Math.max(padT+5, Math.min(padT+plotH-1, vy));
+      used.push(vy);
+      g.font="bold 9px ui-monospace,monospace"; g.textAlign="left"; g.fillStyle=it[1];
+      g.fillText(fmt(last[it[0]],0), padL+plotW+3, vy+3);
     });
   }
   function initTable(){
@@ -906,7 +1187,7 @@
          zoneMs:{over:0,ok:0,caution:0,lack:0}};
     zoneCandidate=null; zoneConfirmed=null; zoneSince=0; lastFrameAt=0;
     wearSince=0; wearActive=false; clipUntil=0; lowSince=0;
-    huntBuf=[]; trackedBpf=0; lastFrame=null; lastStatusAt=0;
+    huntBuf=[]; trendBuf=[]; trackedBpf=0; lastFrame=null; lastStatusAt=0;
     els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
     els.levelAlert.className="alert level"; els.levelAlert.innerHTML="";
   }
@@ -947,6 +1228,7 @@
       var res=analyze(s);
       lastEff=res.eff;
       render(res, s);
+      drawTrend(performance.now());
       drawSpectrum(res, s, res.eff);
     }catch(e){
       // 한 프레임이 실패해도 측정이 조용히 멈추지 않도록 원인을 남긴다.
@@ -980,7 +1262,7 @@
       detail+=" · 기준선 대비 "+n+"× 대역 "+signed(acc.bandN/acc.n-baseline.bandN,1)+"dB, "+m+"× 대역 "+signed(acc.band2N/acc.n-baseline.band2N,1)+"dB";
     }
     if(wearActive) detail+=" · 보조 경고: 접촉 약화·마모 의심 (기준선 대비 하한 이상 하락 10초 지속)";
-    setVerdict(zi.cls, "최종 판정: "+zi.short, detail);
+    setVerdict(zi.cls, "최종: "+zi.short, detail, true);
 
     var rec={
       ts:Date.now(),
@@ -1102,7 +1384,7 @@
     elapsedBefore += performance.now()-startAt;
     stopSource(); releaseWakeLock();
     els.btnStop.disabled=true; els.btnMic.disabled=false;
-    setStatus("측정 종료"+(mode==="file"&&fileName?" — "+fileName:"")+" · 총 "+mmss(elapsedBefore)+" · 이력에 저장했습니다.", false);
+    setStatus("측정 종료 · 총 "+mmss(elapsedBefore)+" · 이력 저장됨", false);
     finalJudge();
     renderAB(lastFrame ? {band14:lastFrame.band2N, gap:lastFrame.gap, res:lastFrame.res} : {band14:0,gap:0,res:0});
   });
@@ -1179,7 +1461,7 @@
   });
   els.autoTrack.addEventListener("change", function(){ saveSettings(); renderDerived(); });
   els.bands.addEventListener("change", function(){ if(!running) drawSpectrum(null, settings(), null); });
-  window.addEventListener("resize", function(){ if(!running) drawSpectrum(null, settings(), null); });
+  window.addEventListener("resize", function(){ if(!running){ drawSpectrum(null, settings(), null); drawTrend(0); } });
 
   /* ---------- 초기화 ---------- */
   restoreSettings();
