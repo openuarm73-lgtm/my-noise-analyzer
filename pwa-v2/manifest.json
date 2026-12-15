@@ -1,0 +1,32 @@
+{
+  "name": "펠릿타이저 주파수 분석기 v2",
+  "short_name": "주파수 분석기 v2",
+  "description": "수중 펠릿타이저 BPF 고조파 소리 분석 — 14×로 내리고 7×−1×로 멈추는 면압 가이드 (오프라인 사용 가능)",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1128",
+  "theme_color": "#0a1128",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
