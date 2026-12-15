@@ -1,6 +1,6 @@
 // 펠릿타이저 주파수 분석기 v2 서비스워커 — 네트워크 우선(network-first)
 // 파일을 수정해 다시 올릴 때는 CACHE_NAME의 버전 숫자를 올려주세요.
-const CACHE_NAME = 'pelletizer-analyzer-v2-2';
+const CACHE_NAME = 'pelletizer-analyzer-v2-3';
 const ASSETS = [
   './',
   './index.html',
