@@ -186,6 +186,7 @@
   .sumbadge.ok{background:#0f3d33;color:var(--green)}
   .sumbadge.warn{background:#4a3306;color:var(--orange)}
   .sumbadge.bad{background:#4d1418;color:var(--red)}
+  .sumbadge.hold{background:#2a3340;color:#cbd5e1;border:1px solid #475569}
   .fr{padding:6px 0;border-top:1px solid #1d2c55;overflow-wrap:anywhere}
   .fr:first-of-type{border-top:none}
   .frhead{display:flex;align-items:center;gap:5px;min-width:0}
@@ -198,7 +199,7 @@
   .ft.limit{background:#22305c;color:#9fb0d8}
   .fbadge{flex:none;margin-left:auto;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#22305c;color:var(--muted)}
   .fbadge.ok{background:#0f3d33;color:var(--green)}
-  .fbadge.na{background:#1e2b52;color:var(--muted)}
+  .fbadge.na{background:#2a3340;color:#cbd5e1;border:1px solid #475569}
   .fbadge.warn{background:#4a3306;color:var(--orange)}
   .fbadge.bad{background:#4d1418;color:var(--red)}
   .frval{font-family:var(--mono);font-size:10.5px;color:var(--text);margin-top:2px;line-height:1.45}
@@ -308,13 +309,13 @@
             </table>
           </div>
           <ul>
-            <li><b>면압 조절 원칙 — “14×로 내리고, 7×−1×로 멈춘다”</b>: 14×−7× 차이가 0dB보다 크면 아직 세게 미는 중이라 더 내려도 되고, −3dB 이하로 떨어지면 과다 충격은 빠진 상태입니다. 이때 7×−1× 차이가 여유값(기본 +5dB) 안이면 착지대에 든 것이고, 여유값 아래로 내려가면 그 자리에서 멈춥니다. 1×에 닿기 전에 미리 알리도록 <b>+2dB 이하</b>에서는 <span class="r">트러블 위험 임박</span> 경보를 띄웁니다.</li>
+            <li><b>면압 조절 원칙 — “14×로 내리고, 7×−1×로 멈춘다”</b>: 14×−7× 차이가 0dB보다 크면 아직 세게 미는 중이라 더 내려도 되고, −3dB 이하로 떨어지면 과다 충격은 빠진 상태입니다. 이때 7×−1× 차이가 여유값(기본 +5dB) 안이면 착지대에 든 것이고, 여유값 아래로 내려가면 그 자리에서 멈춥니다. 1×에 닿기 전에 미리 알리도록 <b>기본 +4dB 이하</b>(위험선)에서는 <span class="r">트러블 위험 임박</span> 경보를 띄웁니다.</li>
             <li><span class="r">면압 과다</span>: 7×−1× 차이가 여유값(기본 +5dB)을 넘는데 7× SNR이 임계값(기본 15dB)을 초과하거나, 14×가 7×보다 강하면서 14× SNR이 임계값을 넘는 상태입니다(과다 충격 포함). 마모 추세 판정이라 <b>최근 10초 중 60% 이상 지속</b>될 때만 구간으로 인정합니다(단발 SNR 스파이크 무시). <b>7×−1× 안전선(여유값·위험선·접촉 부족)은 지속 조건 없이 즉시 적용합니다.</b></li>
-            <li><span class="r">트러블 위험 임박</span>: 7×−1× 차이가 위험선(기본 +2dB, 여유값의 40%가 더 크면 그 값) 이하 — 1×에 닿기 직전이라 면압을 조금 올려야 합니다. 0dB 이하이면 <span class="r">접촉 부족</span>입니다.</li>
+            <li><span class="r">트러블 위험 임박</span>: 7×−1× 차이가 위험선(기본 +4dB, 판정 기준에서 직접 조절) 이하 — 1×에 닿기 직전이라 면압을 조금 올려야 합니다. 위험선 입력값이 주의(착지대) 여유값보다 크면 주의 여유값으로 맞춰 적용합니다. 0dB 이하이면 <span class="r">접촉 부족</span>입니다.</li>
             <li><span class="o">접촉 부족 주의</span>: 7×−1× 차이가 여유값(기본 +5dB) 미만 — 1×+여유값 착지대를 벗어났으므로 더 내리지 마세요.</li>
             <li><span class="g">적정 구간</span>: 그 사이. 같은 상태가 10초 이상 지속될 때 확정됩니다.</li>
             <li><b>시간 추이</b>: 최근 60초 동안 1×·7×·14× 대역 레벨을 겹쳐 그립니다. 14× 선이 내려오고 7× 선이 1×+여유값(기본 +5dB) 점선에 닿는 자리가 면압을 멈출 자리이고, 그 점선을 벗어나면 주의, 1×+위험선(빨간 점선) 아래로 내려가면 위험입니다.</li>
-            <li><b>주파수별 점검 참고(맨 아래)</b>: RSF 고조파 비율로 정렬·풀림·칼날 편마모를 1차 선별합니다. SKF 진동 진단 비율과 펌프 음향 문헌을 참고한 값이며 <b>절대 dB 표준이 없습니다</b>. 그래서 ① 1×RSF 같은 기준 성분이 뚜렷한 피크인지(현저도) 먼저 확인하고(아니면 “보류”), ② <b>정상 기준선 저장</b> 후에는 <b>기준선 대비 변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정하며, ③ <b>판정 민감도</b>에 따라 최근 창의 지속 비율을 봅니다 — 엄격=기존 비율·즉시, 현장 표준(기본)=최근 10초 중 60% 이상, 여유=최근 15초 중 75% 이상. 의심 시 진동계·육안 점검으로 최종 확인하세요. <b>이 민감도는 주의/의심 배지에만 적용되고 1×+5 dB 착지대·1×+2 dB 위험선은 그대로입니다.</b></li>
+            <li><b>주파수별 점검 참고(맨 아래)</b>: RSF 고조파 비율로 축 정렬 불량·볼트 풀림·칼날 이빠짐·헤드 유격/고착·축 편심을 1차 선별합니다. SKF 진동 진단 비율과 펌프 음향 문헌을 참고한 값이며 <b>절대 dB 표준이 없습니다</b>. 배지는 네 단계입니다 — <span class="r">의심</span> / <span class="o">주의</span> / <span class="g">정상</span> / 회색 <b>보류</b>(1×RSF·1×BPF 신호가 약해 판정할 수 없는 상태로, 정상이 아닙니다). 그래서 ① 1×RSF 같은 기준 성분이 뚜렷한 피크인지(현저도) 먼저 확인하고(아니면 “보류”), ② <b>정상 기준선 저장</b> 후에는 <b>기준선 대비 변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정하며, ③ <b>판정 민감도</b>에 따라 최근 창의 지속 비율을 봅니다 — 엄격=기존 비율·즉시, 현장 표준(기본)=최근 10초 중 60% 이상, 여유=최근 15초 중 75% 이상. 의심 시 진동계·육안 점검으로 최종 확인하세요. <b>이 민감도는 주의/의심 배지에만 적용되고 1×+5 dB 착지대·1×+4 dB 위험선은 그대로입니다.</b></li>
             <li><b>이웃 배수(n−1·n·n+1)</b>: 7× 양옆 6×·8×를 함께 봅니다. 7×−6× 간격이 무너지면 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날·샤프트 미세 진동으로 봅니다. 7×−6×가 정상보다 5 dB 이상 줄면 의심, 6×·8×가 7× 10 dB 안에서 대칭이면 주의입니다.</li>
             <li><b>RPM 자동 추적</b>: 1×BPF 자리에 ±RSF 측대역이 비슷한 세기로 서면 1× 단독 피크가 옮겨 다녀 7× 밴드가 빗나갑니다. 그래서 자동 추적은 입력 RPM ±10% 안에서 지배 배수 n×·2n×(7×·14×)가 함께 가장 강한 기본 주파수를 약 1.2초 평균 스펙트럼에서 찾아(comb) 따라갑니다.</li>
             <li><b>추가 진단</b>: 4,000~5,000Hz 고정 접촉 마찰 공진 대역(US 5,330,340 A), BPF ±1×RSF 측대역(편마모·축 흔들림, BPF 대비 −10dB 이내로 올라오면 주의). 측대역은 BPF 본체 누설과 섞이지 않도록 16,384 크기 FFT로 따로 재고, 같은 폭으로 잰 BPF 본체와 비교합니다. 최근 20초 헌팅 변동폭(max−min), 300~2,000Hz 캐비테이션 대역.</li>
@@ -382,7 +383,7 @@
           <tr><td>14× → 7× → 1× 소실 순서</td><td>충격이 강할수록 고차 고조파(14×)가 살아남고, 힘이 빠지면 7×보다 먼저 1× 아래로 내려갑니다.</td><td class="gd">회전기계 진동 진단 일반 원리(문헌)</td></tr>
           <tr><td>4~5 kHz 접촉 기준</td><td>4~5 kHz FFT 피크를 접촉 기준 신호로 삼아 주기적으로 밀착을 제어합니다.</td><td class="gd">Black Clawson US5,330,340 (1994) 특허</td></tr>
           <tr><td>음향·AE로 이상 분리</td><td>과압·마모·축 기울어짐·캐비테이션을 음향/AE 센서 RMS로 나눠 감시합니다.</td><td class="gd">고베제강 US10,661,463B2 (2020) 특허</td></tr>
-          <tr><td>7×−1× +5 dB(+2 dB), 7×−6× 12 dB, 3×−1× −3 dB, 14×≤1× 60%</td><td>앱이 쓰는 경험 임계값입니다. 국제 규격·논문에 박힌 절대 숫자가 아니므로 같은 기기 정상 기준선 대비 변화(Δ)로 확인하세요.</td><td class="ex">경험 기준(현장 조정값)</td></tr>
+          <tr><td>7×−1× +5 dB(+4 dB), 7×−6× 12 dB, 3×−1× −3 dB, 14×≤1× 60%</td><td>앱이 쓰는 경험 임계값입니다. 국제 규격·논문에 박힌 절대 숫자가 아니므로 같은 기기 정상 기준선 대비 변화(Δ)로 확인하세요.</td><td class="ex">경험 기준(현장 조정값)</td></tr>
           <tr><td>dB 숫자 자체</td><td>절대 음압 규격이 아니라 상대 SNR(대역 신호 ÷ 대역 잡음) 경험 기준입니다.</td><td class="ex">경험 기준</td></tr>
         </tbody>
       </table>
@@ -394,7 +395,7 @@
     <div class="chartbox">
       <div class="charthead">
         <h2>시간 추이 · 최근 60초</h2>
-        <span class="clue" id="trendClue">1× 점선 · 7× · 14× 실선 · 착지대 1×+5.0dB · 위험 ≤1×+2.0dB</span>
+        <span class="clue" id="trendClue">1× 점선 · 7× · 14× 실선 · 착지대 1×+5.0dB · 위험 ≤1×+4.0dB</span>
       </div>
       <canvas id="trend" aria-label="최근 60초 1×·7×·14×BPF 대역 레벨 실시간 추이 그래프"></canvas>
     </div>
@@ -481,8 +482,10 @@
     <div class="grid settings">
       <label class="field"><span id="thrDangerLabel">면압 과다 임계값 — 7×BPF SNR (dB)</span>
         <input type="number" id="thrDanger" value="15" min="0" max="80" step="1" inputmode="decimal"></label>
-      <label class="field"><span id="marginLabel">접촉 부족 여유값 — 7×−1× 착지대 (dB) · 위험 ≤ 2.0dB</span>
+      <label class="field"><span id="marginLabel">주의(착지대) 여유값 — 7×−1× (dB)</span>
         <input type="number" id="marginDb" value="5" min="0" max="20" step="0.5" inputmode="decimal"></label>
+      <label class="field"><span id="riskLabel">위험선 (조기 경보) — 7×−1× (dB)</span>
+        <input type="number" id="riskDb" value="4" min="0" max="20" step="0.5" inputmode="decimal"></label>
       <label class="field"><span>마모 하한 — 기준선 대비 하락 (dB)</span>
         <input type="number" id="wearDrop" value="6" min="1" max="30" step="1" inputmode="decimal"></label>
       <label class="field"><span>판정 민감도 — 주의/의심 배지 (안전선은 그대로)</span>
@@ -494,7 +497,8 @@
       <label class="field"><span>호기 이름·메모 (기준선에 함께 저장)</span>
         <input type="text" id="lineMemo" placeholder="예: 1호기 20날·140홀" maxlength="40" autocomplete="off"></label>
     </div>
-    <div class="note" style="margin-top:8px">※ <b>면압 과다 임계값</b>(기본 15 dB)은 정상 상태의 7× SNR보다 4~5 dB 높게 잡는 것이 좋습니다(정상 기준선 저장 시 그 SNR이 표시됨). 정상 운전에서 “면압 과다 판정 중”이 잦으면 이 값을 올리세요. <b>판정 민감도</b>는 아래 주의/의심 배지에만 적용되고, 1×+여유값·1×+위험선은 그대로입니다.</div>
+    <div class="note" style="margin-top:8px">※ <b>면압 과다 임계값</b>(기본 15 dB)은 정상 상태의 7× SNR보다 4~5 dB 높게 잡는 것이 좋습니다(정상 기준선 저장 시 그 SNR이 표시됨). 정상 운전에서 “면압 과다 판정 중”이 잦으면 이 값을 올리세요. <b>주의(착지대) 여유값</b>은 기본 5 dB이며 6~8 dB를 권장합니다. <b>위험선(조기 경보)</b>은 기본 4 dB이며 여기서 직접 조절합니다(주의 여유값보다 크게 넣으면 주의 여유값으로 맞춰 적용). <b>판정 민감도</b>는 아래 주의/의심 배지에만 적용되고, 1×+여유값·1×+위험선은 그대로입니다.</div>
+    <div class="note" id="riskNote" style="display:none;margin-top:6px"></div>
     <div class="controls" style="margin-top:8px">
       <button type="button" class="chip" id="btnBaseline">📌 정상 기준선 저장</button>
       <button type="button" class="chip" id="btnBaselineClear">기준선 삭제</button>
@@ -525,16 +529,16 @@
 
   <details class="panel" id="detRef" open>
     <summary><span>🔧 주파수별 기계 이상 점검 참고 (소리 진단)</span><span class="sumbadge idle" id="refSumBadge">대기</span></summary>
-    <div class="note">※ SKF 진동 진단 비율·펌프 음향 문헌을 참고한 <b>1차 의심 선별용(절대 dB 표준 없음)</b>입니다. <b>정상 기준선 저장</b> 후에는 이 호기의 기준선 값과의 <b>변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정합니다. 실제 칩 상태·토크와 함께 보고 판단하세요. 판정 민감도(상세 설정 → 판정 기준)는 이 배지에만 적용되고 <b>1×+5 dB 착지대·1×+2 dB 위험선은 민감도와 관계없이 그대로</b>입니다.</div>
+    <div class="note">※ SKF 진동 진단 비율·펌프 음향 문헌을 참고한 <b>1차 의심 선별용(절대 dB 표준 없음)</b>입니다. <b>정상 기준선 저장</b> 후에는 이 호기의 기준선 값과의 <b>변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정합니다. 실제 칩 상태·토크와 함께 보고 판단하세요. 판정 민감도(상세 설정 → 판정 기준)는 이 배지에만 적용되고 <b>1×+5 dB 착지대·1×+4 dB 위험선은 민감도와 관계없이 그대로</b>입니다.</div>
     <div class="fr" id="frCav">
       <div class="frhead"><span class="ft cav">300–2,000Hz</span><b class="frname">캐비테이션 · 공기 혼입</b><span class="fbadge idle" id="frCavB">대기</span></div>
       <div class="frval" id="frCavV">측정 대기</div>
       <div class="frwhy" id="frCavW">300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).</div>
     </div>
     <div class="fr" id="frSide">
-      <div class="frhead"><span class="ft side" id="refRsf1">1×RSF</span><b class="frname">칼날 이빠짐 · 축 편심 (BPF±1×RSF 측대역)</b><span class="fbadge idle" id="frSideB">대기</span></div>
+      <div class="frhead"><span class="ft side" id="refRsf1">1×RSF</span><b class="frname">칼날 이빠짐 · 헤드 유격/고착 · 축 편심 (BPF±1×RSF 측대역)</b><span class="fbadge idle" id="frSideB">대기</span></div>
       <div class="frval" id="frSideV">측정 대기</div>
-      <div class="frwhy" id="frSideW">BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·커터 축 편심으로 봅니다.</div>
+      <div class="frwhy" id="frSideW">BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.</div>
     </div>
     <div class="fr" id="frAlign">
       <div class="frhead"><span class="ft low">2×RSF</span><b class="frname">축 정렬 불량 (저주파 고조파)</b><span class="fbadge idle" id="frAlignB">대기</span></div>
@@ -594,8 +598,8 @@
     sumV71:$("sumV71"), sumS71:$("sumS71"), sumV76:$("sumV76"), sumS76:$("sumS76"),
     sumV68:$("sumV68"), sumS68:$("sumS68"), sumV31:$("sumV31"), sumS31:$("sumS31"),
     sumV141:$("sumV141"), sumS141:$("sumS141"), sumNote1:$("sumNote1"), sumNote2:$("sumNote2"), sumBase:$("sumBase"),
-    thrDanger:$("thrDanger"), marginDb:$("marginDb"), wearDrop:$("wearDrop"),
-    thrDangerLabel:$("thrDangerLabel"), marginLabel:$("marginLabel"),
+    thrDanger:$("thrDanger"), marginDb:$("marginDb"), riskDb:$("riskDb"), wearDrop:$("wearDrop"),
+    thrDangerLabel:$("thrDangerLabel"), marginLabel:$("marginLabel"), riskLabel:$("riskLabel"), riskNote:$("riskNote"),
     baselineInfo:$("baselineInfo"), btnBaseline:$("btnBaseline"), btnBaselineClear:$("btnBaselineClear"),
     btnCsv:$("btnCsv"), btnOffline:$("btnOffline"), btnHistClear:$("btnHistClear"), histList:$("histList"),
     tbody:$("tbody"), tableTitle:$("tableTitle"), tableFoot:$("tableFoot")
@@ -683,12 +687,14 @@
   function thresholds(){
     return { danger: Math.max(0, num(els.thrDanger.value,15)),
              margin: Math.max(0, num(els.marginDb.value,5)),
+             risk: Math.max(0, num(els.riskDb?els.riskDb.value:4,4)),
              wearDrop: Math.max(1, num(els.wearDrop.value,6)) };
   }
-  // 1×에 닿기 전 조기 경보선: 최소 +2dB, 여유값의 40%가 더 크면 그쪽을 쓴다.
+  // 1×에 닿기 전 조기 경보선: 사용자가 정한 위험선(기본 +4dB).
+  // 위험선 입력값이 주의(착지대) 여유값보다 크면 주의보다 위험이 높아지지 않도록 여유값으로 맞춰 적용한다.
   function riskDb(th){
     th=th||thresholds();
-    return Math.max(2, th.margin*0.4);
+    return Math.min(th.risk, th.margin);
   }
   function saveSettings(){
     var s=settings();
@@ -705,7 +711,7 @@
     if(v.maxfreq) els.maxfreq.value=v.maxfreq;
     if(typeof v.auto==="boolean") els.autoTrack.checked=v.auto;
   }
-  function saveThresholds(){ var t=thresholds(); t.ver=2; storeSet("pfa2_thresholds",t); }
+  function saveThresholds(){ var t=thresholds(); t.ver=3; storeSet("pfa2_thresholds",t); }
   function saveSens(){ if(els.sens) storeSet("pfa2_sens", els.sens.value); }
   function restoreSens(){ var v=storeGet("pfa2_sens"); if(v && SENS[v] && els.sens) els.sens.value=v; }
   function restoreThresholds(){
@@ -713,6 +719,8 @@
     if(isFinite(t.danger)) els.thrDanger.value=t.danger;
     // 예전 저장본에서 여유값이 옛 기본값(3dB) 그대로면 손대지 않은 것으로 보고 새 기본값(5dB)을 쓴다.
     if(isFinite(t.margin)) els.marginDb.value=(!t.ver && t.margin===3)?5:t.margin;
+    // 위험선은 예전 저장본에 없으면 HTML 기본값(4dB)을 그대로 둔다.
+    if(typeof t.risk==="number" && isFinite(t.risk) && els.riskDb) els.riskDb.value=t.risk;
     if(isFinite(t.wearDrop)) els.wearDrop.value=t.wearDrop;
   }
 
@@ -732,7 +740,14 @@
     var n=s.n, m=s.m, th=thresholds();
     els.maxfreqAuto.textContent=s.maxMult+"×BPF 자동";
     els.thrDangerLabel.textContent="면압 과다 임계값 — "+n+"×BPF SNR (dB)";
-    els.marginLabel.textContent="접촉 부족 여유값 — "+n+"×−1× 착지대 (dB) · 위험 ≤ "+fmt(riskDb(th),1)+"dB";
+    els.marginLabel.textContent="주의(착지대) 여유값 — "+n+"×−1× (dB)";
+    if(els.riskLabel) els.riskLabel.textContent="위험선 (조기 경보) — "+n+"×−1× (dB)";
+    if(els.riskNote){
+      if(th.risk>th.margin){
+        els.riskNote.style.display="";
+        els.riskNote.innerHTML="※ 위험선 입력값 "+fmt(th.risk,1)+" dB가 주의(착지대) 여유값 "+fmt(th.margin,1)+" dB보다 큽니다 — 주의보다 위험이 높아지지 않도록 판정·그래프는 <b>"+fmt(riskDb(th),1)+" dB</b>로 적용합니다.";
+      } else { els.riskNote.style.display="none"; els.riskNote.innerHTML=""; }
+    }
     els.kGapK.textContent=n+"×−1× 차이";
     els.k147K.textContent=m+"×−"+n+"× 차이";
     els.kRank7K.textContent=n+"× 순위·SNR";
@@ -770,7 +785,7 @@
       // 직전 측정 결과(또는 복원된 화면)가 있으면 점검 행을 지우지 않는다.
       if(!lastFrame){
         refRow("frCav","idle","측정 대기","300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).");
-        refRow("frSide","idle","측정 대기","BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·커터 축 편심으로 봅니다.");
+        refRow("frSide","idle","측정 대기","BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.");
         refRow("frAlign","idle","측정 대기","2×RSF가 1×RSF 대비 −6dB(약 50%) 이상이면 주의, 1×보다 크면(+3.5dB, 150%↑) 강한 정렬 불량으로 봅니다(SKF 비율 기준).");
         refRow("frBolt","idle","측정 대기","2·3·4·5×RSF 중 3개 이상이 1×RSF 대비 −14dB(약 20%) 이상으로 함께 오르면 볼트·베이스 풀림으로 봅니다.");
         refRow("frNeigh","idle","측정 대기","7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 6×·7×가 같이 내려가면 면압·접촉력 부족, 7× 유지에 6×만 상승(7×−6× 축소)이면 일부 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날 간격·개별 날 접촉 편차(미세 진동)로 봅니다.");
@@ -1117,16 +1132,16 @@
       var ds=rr.sideRatio-toNum(base.sideRatio);
       st= ds>=sens.sideDB?"bad":(ds>=sens.sideDW?"warn":"ok");
       out.side={st:st, val:"측대역−BPF본체 = "+signed(rr.sideRatio,1)+" dB · 기준선 대비 "+signed(ds,1)+" dB (경계 +"+sens.sideDW+"/+"+sens.sideDB+")",
-        why: st==="ok" ? "측대역 비율이 기준선과 비슷 — 정상 범위" : "BPF±1×RSF 측대역이 기준선보다 올라옴 — 칼날 편마모·축 편심 확인"};
+        why: st==="ok" ? "측대역 비율이 기준선과 비슷 — 정상 범위" : "BPF±1×RSF 측대역이 기준선보다 올라옴 — 칼날 편마모·헤드 유격/고착·축 편심 확인"};
     } else {
       st= rr.sideRatio>=sens.sideAbsB?"bad":(rr.sideRatio>=sens.sideAbsW?"warn":"ok");
       out.side={st:st, val:"측대역−BPF본체 = "+signed(rr.sideRatio,1)+" dB · 기준선 없음 (절대 경계 +"+sens.sideAbsW+"/+"+sens.sideAbsB+")",
-        why: st==="ok" ? "측대역이 본체를 넘어서지 않음 — 기준선 저장 후 Δ 판정 권장" : "BPF±1×RSF 측대역이 본체와 맞먹음 — 칼날 일부 이빠짐·축 편심 확인"};
+        why: st==="ok" ? "측대역이 본체를 넘어서지 않음 — 기준선 저장 후 Δ 판정 권장" : "BPF±1×RSF 측대역이 본체와 맞먹음 — 칼날 일부 이빠짐·헤드 유격/고착·축 편심 확인"};
     }
     // 3) 축 정렬 — 2×RSF vs 1×RSF (성분이 뚜렷한 피크일 때만 비율 비교)
     var live1=rr.prom[1]>=sens.prom, live2=rr.prom[2]>=sens.prom, a2=toNum(rr.a2);
-    if(!live2) out.align={st:"ok", val:"2×RSF 성분 약함(현저도 "+fmt(rr.prom[2],1)+" dB < "+sens.prom+" dB)", why:"2×RSF가 뚜렷한 피크가 아니라 비율 비교 대상이 아닙니다 — 정상 범위"};
-    else if(!live1) out.align={st:"warn", val:"2×RSF 단독 — 1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB)", why:"1×RSF가 뚜렷하지 않아 비율 비교 불가 — 2×RSF 단독 상승이면 정렬·체결부 확인"};
+    if(!live2) out.align={st:"na", val:"2×RSF 성분 약함(현저도 "+fmt(rr.prom[2],1)+" dB < "+sens.prom+" dB) — 판정 보류", why:"2×RSF가 뚜렷한 피크가 아니어서 정렬 비율을 판정할 수 없습니다(정상 아님 · 보류)."};
+    else if(!live1) out.align={st:"na", val:"2×RSF 단독 — 1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB) — 판정 보류", why:"1×RSF가 뚜렷하지 않아 비율 비교가 불가합니다(정상 아님 · 보류). 2×RSF 단독 상승이면 정렬·체결부를 육안·진동계로 확인하세요."};
     else if(useBase && isFinite(toNum(base.a2))){
       var da=a2-toNum(base.a2);
       st= da>=sens.alignDB?"bad":(da>=sens.alignDW?"warn":"ok");
@@ -1146,7 +1161,7 @@
       hStr.push(okk?fmt(d,0):"—");
     }
     rr.live1=live1; rr.live2=live2; rr.hits=hits;
-    if(!live1) out.bolt={st:"ok", val:"1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB) — 비교 보류", why:"1×RSF가 뚜렷한 피크가 아니어서 2~5×RSF 비율을 비교하지 않습니다."};
+    if(!live1) out.bolt={st:"na", val:"1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB) — 비교 보류", why:"1×RSF가 뚜렷한 피크가 아니어서 2~5×RSF 비율을 비교할 수 없습니다(정상 아님 · 보류)."};
     else if(useBase && isFinite(toNum(base.hits))){
       var dh=hits-toNum(base.hits);
       st= dh>=sens.boltDB?"bad":(dh>=sens.boltDW?"warn":"ok");
@@ -1192,19 +1207,28 @@
     if(!n) return raw;
     if(nb/n>=sens.frac) return "bad";
     if(nw/n>=sens.frac) return "warn";
-    if(nna/n>=0.5) return "na";
+    // 보류(신호 약함·판정 불가)는 절대로 초록 정상으로 덮지 않는다: 현재 프레임이 보류이거나 창의 과반이 보류이면 보류.
+    if(raw==="na" || nna/n>=sens.frac) return "na";
     return "ok";
   }
   function renderRefRows(out, sens, nowMs){
-    var nBad=0, nWarn=0, nNa=0, i;
+    var nBad=0, nWarn=0, nNa=0, nOk=0, i;
     for(i=0;i<REF_KEYS.length;i++){
       var k=REF_KEYS[i], d=dispRef(k, out, sens, nowMs);
-      if(d==="bad") nBad++; else if(d==="warn") nWarn++; else if(d==="na") nNa++;
+      if(d==="bad") nBad++; else if(d==="warn") nWarn++; else if(d==="na") nNa++; else nOk++;
       refRow("fr"+k.charAt(0).toUpperCase()+k.slice(1), d, out[k].val, out[k].why);
     }
-    els.refSumBadge.className="sumbadge "+(nBad?"bad":(nWarn?"warn":(nNa?"idle":"ok")));
-    var parts=[]; if(nBad) parts.push("의심 "+nBad); if(nWarn) parts.push("주의 "+nWarn); if(nNa) parts.push("보류 "+nNa);
-    els.refSumBadge.textContent=parts.length?parts.join(" · "):"정상";
+    // 상단 요약 배지: 의심/주의를 우선 표시. 없을 때 보류가 섞이면 초록 정상이 아니라 ‘정상 N · 보류 M’.
+    var cls, txt;
+    if(nBad || nWarn){
+      cls = nBad ? "bad" : "warn";
+      var parts=[]; if(nBad) parts.push("의심 "+nBad); if(nWarn) parts.push("주의 "+nWarn); if(nNa) parts.push("보류 "+nNa); if(nOk) parts.push("정상 "+nOk);
+      txt = parts.join(" · ");
+    } else if(nNa>0 && nOk>0){ cls="hold"; txt="정상 "+nOk+" · 보류 "+nNa; }
+    else if(nNa>0){ cls="hold"; txt="보류"; }
+    else { cls="ok"; txt="정상"; }
+    els.refSumBadge.className="sumbadge "+cls;
+    els.refSumBadge.textContent=txt;
   }
 
   /* ---------- 종합 판단 (5지표 한 줄 판단 · 문헌/경험 구분) ---------- */
@@ -2190,7 +2214,7 @@
     });
   }
 
-  ["thrDanger","marginDb","wearDrop"].forEach(function(id){
+  ["thrDanger","marginDb","riskDb","wearDrop"].forEach(function(id){
     $(id).addEventListener("input", function(){ saveThresholds(); renderDerived(true); rejudge(); });
     $(id).addEventListener("change", function(){ saveThresholds(); renderDerived(true); rejudge(); });
   });
