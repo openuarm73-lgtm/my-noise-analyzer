@@ -210,6 +210,45 @@
     border-radius:9px;padding:6px 8px;margin:0 0 6px}
   .note b{color:#fde68a}
 
+  /* 종합 판단 (5지표 한 줄 판단) */
+  .summary{padding:9px 10px}
+  .sumhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+  .sumline{font-size:14px;font-weight:800;line-height:1.45;margin:4px 0 4px;overflow-wrap:anywhere}
+  .sumline.ok{color:var(--green)}.sumline.warn{color:var(--orange)}.sumline.bad{color:var(--red)}
+  .sumline.idle{color:var(--muted);font-weight:600;font-size:11.5px}
+  .sumbasis{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere;margin-bottom:6px}
+  .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .sumgrid .sumk:first-child{grid-column:1/-1}
+  .sumgrid .kpi{padding:6px 8px;background:var(--panel2)}
+  .sumgrid .kpi .k{font-size:9.5px}
+  .sumgrid .kpi .val{font-size:14px}
+  .sumgrid .kpi .s{font-size:9.5px}
+  .sumnote{margin:0 0 4px}
+  .sumbase{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere;margin-bottom:4px}
+  .sumdet{margin-top:4px}
+  .sumdet>summary{list-style:none;cursor:pointer;font-size:10.5px;color:var(--muted);padding:4px 0}
+  .sumdet>summary::-webkit-details-marker{display:none}
+  .sumdet>summary::before{content:"▸ ";color:var(--faint)}
+  .sumdet[open]>summary::before{content:"▾ "}
+  table.stab{width:100%;min-width:0;border-collapse:collapse;font-size:10px;margin:4px 0 2px}
+  table.stab th,table.stab td{white-space:normal;text-align:left;padding:4px 5px;border-bottom:1px solid #1d2c55;line-height:1.45;vertical-align:top;font-family:inherit}
+  table.stab th{color:var(--text);font-weight:700;width:30%}
+  table.stab td.gd{color:var(--green);font-weight:700;white-space:nowrap;width:22%}
+  table.stab td.ex{color:var(--orange);font-weight:700;white-space:nowrap;width:22%}
+  .looprow{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.4}
+  .looprow .toggle{white-space:normal;align-items:flex-start}
+
+  @media (min-width:760px){
+    .sumgrid{grid-template-columns:repeat(5,1fr)}
+    .sumgrid .sumk:first-child{grid-column:auto}
+    .sumline{font-size:16px}
+    .sumbasis{font-size:11px}
+    .sumgrid .kpi .k{font-size:10.5px}
+    .sumgrid .kpi .val{font-size:16px}
+    .sumgrid .kpi .s{font-size:10.5px}
+    .sumbase{font-size:11px}
+    table.stab{font-size:11.5px}
+  }
   @media (min-width:760px){
     .wrap{padding:16px 16px 34px}
     h1{font-size:22px}
@@ -282,6 +321,8 @@
             <li><b>판정 구조의 근거</b>: 접촉 신호에 상한·하한을 두는 구조는 US20190184590A1(상한 초과 = 접촉압 과다, 하한 미만 = 마모·접촉 상실, 기준값은 기계별 교정), 접촉 시그니처가 접촉압에 비례한다는 것은 EP 0632758B1에서 가져왔습니다. 임계값·여유값·지속시간 같은 숫자는 특허 값이 아니라 <b>현장 조정값</b>이므로 실측으로 맞춰 쓰세요.</li>
             <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 포화로 값이 왜곡됩니다. RMS −60dBFS 미만이 계속되면 신호가 약해 판정이 불안정합니다.</li>
             <li><b>SNR 표기 주의</b>: SNR을 “대역 신호 에너지 ÷ 대역 잡음 총량”으로 고쳤기 때문에(v2 이전은 잡음 1빈 기준) 같은 소리도 <b>예전보다 8~17dB 낮게</b> 나옵니다. 면압 과다 임계값(기본 15dB)은 현장 정상 상태에서 새 값이 얼마로 나오는지 본 뒤 “판정 기준”에서 다시 맞추세요. 값·기준선·이력은 이 기기에만 저장됩니다.</li>
+            <li><b>🧠 종합 판단</b>: <b>7×−1×</b>(평균 / 0.5초 순간 최저) · <b>7×−6×</b>(간격이 넓으면 깨끗, 좁으면 일부 홀 막힘·4~5 kHz 공진 의심) · <b>6×−8×</b>(0에 가깝고 둘 다 높으면 칼날·샤프트 미세 진동, 6×만 크면 공진·막힘) · <b>3×−1×</b>(저차 배수 잡음) · <b>14×≤1× 비율</b>(고차 충격 고조파 소실 비율, 높을수록 과압 없음·가벼운 접촉)을 묶어 쉬운 한 줄 판단과 근거를 보여 줍니다. 기준선이 없을 때는 다른 기기·녹음 위치와의 절대 dB 비교 대신 <b>같은 기기 정상 기준선 저장 후 변화량(Δ dB)</b>으로 보세요. dB 숫자는 국제 규격이 아닌 상대 SNR 경험 기준입니다.</li>
+            <li><b>파일 분석</b>: 기본은 <b>1회 재생 후 자동 종료</b>입니다(끝나면 이력 저장·최종 판정 확정). “파일 반복 재생”을 체크하면 예전처럼 반복 재생하며, ■ 중지로 직접 끝낼 수 있습니다.</li>
             <li>마이크는 https/localhost에서만 허용될 수 있습니다. 오디오 파일 분석은 오프라인 파일에서도 동작합니다.</li>
           </ul>
         </div>
@@ -305,6 +346,7 @@
       <label class="filebtn">🎧 파일 분석<input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.webm"></label>
       <button type="button" class="danger" id="btnStop" disabled>■ 중지</button>
     </div>
+    <div class="looprow"><label class="toggle"><input type="checkbox" id="fileLoop"><span>파일 반복 재생 — 끄면(기본) 1회 재생 후 자동 종료합니다</span></label></div>
     <div class="status" id="status"><span class="dot"></span>대기 — 마이크를 켜거나 녹음 파일을 선택하세요.</div>
   </section>
 
@@ -315,6 +357,38 @@
     </div>
     <div class="vline" id="vSmall">분석을 시작하면 지배 배수 n×BPF 피크의 구간으로 실시간 판정합니다.</div>
   </div>
+
+  <section class="panel summary" aria-label="종합 판단">
+    <div class="sumhead">
+      <div class="gtitle" style="margin-bottom:0">🧠 종합 판단 <span>5개 지표를 묶은 한 줄 판단</span></div>
+      <span class="sumbadge idle" id="sumTag">대기</span>
+    </div>
+    <div class="sumline idle" id="sumLine">분석을 시작하면 7×−1× · 7×−6× · 6×−8× · 3×−1× · 14×≤1× 비율을 묶어 한 줄로 판단합니다.</div>
+    <div class="sumbasis" id="sumBasis">근거 요약 — 측정 대기</div>
+    <div class="sumgrid">
+      <div class="kpi sumk"><div class="k" id="sumK71">7× − 1× (평균 / 순간 최저)</div><div class="val" id="sumV71">—</div><div class="s" id="sumS71">측정 대기</div></div>
+      <div class="kpi sumk"><div class="k" id="sumK76">7× − 6× (간격)</div><div class="val" id="sumV76">—</div><div class="s" id="sumS76">넓으면 깨끗 · 좁으면 홀 막힘·공진 참고</div></div>
+      <div class="kpi sumk"><div class="k" id="sumK68">6× − 8× (쏠림)</div><div class="val" id="sumV68">—</div><div class="s" id="sumS68">0 근처·둘 다 높으면 미세 진동 · 6×만 크면 막힘·공진</div></div>
+      <div class="kpi sumk"><div class="k" id="sumK31">3× − 1× (저차 배수)</div><div class="val" id="sumV31">—</div><div class="s" id="sumS31">측정 대기</div></div>
+      <div class="kpi sumk"><div class="k" id="sumK141">14× ≤ 1× 비율</div><div class="val" id="sumV141">—</div><div class="s" id="sumS141">높을수록 과압 없음·가벼운 접촉</div></div>
+    </div>
+    <div class="note sumnote" id="sumNote1">※ 다른 기기·녹음 위치 간 절대 dB 직접 비교 금지 — 같은 기기 정상 기준선 저장 후 변화량(Δ dB)으로 판단하세요</div>
+    <div class="note sumnote" id="sumNote2">※ dB 숫자는 국제 규격이 아닌 상대 SNR 경험 기준</div>
+    <div class="sumbase" id="sumBase"></div>
+    <details class="sumdet"><summary>종합 판단 기준 — 문헌 ↔ 경험 구분</summary>
+      <table class="stab">
+        <thead><tr><th>항목</th><th>내용</th><th>근거 등급</th></tr></thead>
+        <tbody>
+          <tr><td>14× → 7× → 1× 소실 순서</td><td>충격이 강할수록 고차 고조파(14×)가 살아남고, 힘이 빠지면 7×보다 먼저 1× 아래로 내려갑니다.</td><td class="gd">회전기계 진동 진단 일반 원리(문헌)</td></tr>
+          <tr><td>4~5 kHz 접촉 기준</td><td>4~5 kHz FFT 피크를 접촉 기준 신호로 삼아 주기적으로 밀착을 제어합니다.</td><td class="gd">Black Clawson US5,330,340 (1994) 특허</td></tr>
+          <tr><td>음향·AE로 이상 분리</td><td>과압·마모·축 기울어짐·캐비테이션을 음향/AE 센서 RMS로 나눠 감시합니다.</td><td class="gd">고베제강 US10,661,463B2 (2020) 특허</td></tr>
+          <tr><td>7×−1× +5 dB(+2 dB), 7×−6× 12 dB, 3×−1× −3 dB, 14×≤1× 60%</td><td>앱이 쓰는 경험 임계값입니다. 국제 규격·논문에 박힌 절대 숫자가 아니므로 같은 기기 정상 기준선 대비 변화(Δ)로 확인하세요.</td><td class="ex">경험 기준(현장 조정값)</td></tr>
+          <tr><td>dB 숫자 자체</td><td>절대 음압 규격이 아니라 상대 SNR(대역 신호 ÷ 대역 잡음) 경험 기준입니다.</td><td class="ex">경험 기준</td></tr>
+        </tbody>
+      </table>
+      <div class="hnote" style="font-size:10px;color:var(--faint);line-height:1.5">한계: 서로 다른 기기·녹음 위치·주변 소음이 같다고 보장할 수 없어, 다른 기기 기록과의 절대 dB 직접 비교는 무효입니다. 같은 기기에서 정상 기준선을 저장한 뒤 변화량으로 보세요.</div>
+    </details>
+  </section>
 
   <section class="charts" aria-label="실시간 그래프">
     <div class="chartbox">
@@ -514,7 +588,12 @@
     abBody:$("abBody"), btnA:$("btnA"),
     wearAlert:$("wearAlert"), levelAlert:$("levelAlert"),
     canvas:$("spec"), bands:$("bands"), legendHot:$("legendHot"),
-    btnMic:$("btnMic"), btnStop:$("btnStop"), file:$("file"),
+    btnMic:$("btnMic"), btnStop:$("btnStop"), file:$("file"), fileLoop:$("fileLoop"),
+    sumLine:$("sumLine"), sumTag:$("sumTag"), sumBasis:$("sumBasis"),
+    sumK71:$("sumK71"), sumK76:$("sumK76"), sumK68:$("sumK68"), sumK31:$("sumK31"), sumK141:$("sumK141"),
+    sumV71:$("sumV71"), sumS71:$("sumS71"), sumV76:$("sumV76"), sumS76:$("sumS76"),
+    sumV68:$("sumV68"), sumS68:$("sumS68"), sumV31:$("sumV31"), sumS31:$("sumS31"),
+    sumV141:$("sumV141"), sumS141:$("sumS141"), sumNote1:$("sumNote1"), sumNote2:$("sumNote2"), sumBase:$("sumBase"),
     thrDanger:$("thrDanger"), marginDb:$("marginDb"), wearDrop:$("wearDrop"),
     thrDangerLabel:$("thrDangerLabel"), marginLabel:$("marginLabel"),
     baselineInfo:$("baselineInfo"), btnBaseline:$("btnBaseline"), btnBaselineClear:$("btnBaselineClear"),
@@ -573,12 +652,17 @@
   var lastSessionSaveAt=0;
   var SESSION_KEY="pfa2_last_session";
   var wakeLock=null;
+  var fileLoopOn=false;           // 파일 분석 반복 재생(기본 꺼짐 = 1회 재생 후 자동 종료)
+  var shortPowBuf=[], SHORT_WIN_MS=500;   // 0.5초 창 7×−1× 순간 최저용 원시 파워 표본
+  var SUMMARY_CLEAN_G76=12, SUMMARY_HIGH_R31=3, SUMMARY_QUIET_R31=-3;
+  var SUMMARY_NOTE1="※ 다른 기기·녹음 위치 간 절대 dB 직접 비교 금지 — 같은 기기 정상 기준선 저장 후 변화량(Δ dB)으로 판단하세요";
+  var SUMMARY_NOTE2="※ dB 숫자는 국제 규격이 아닌 상대 SNR 경험 기준";
 
   /* ---------- 저장/복원 ---------- */
   function storeGet(k){ try{ var v=window.localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
   function storeSet(k,v){ try{ if(v===null) window.localStorage.removeItem(k); else window.localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function num(v,d){ v=parseFloat(v); return isFinite(v)?v:d; }
-  function fmt(n,d){ if(!isFinite(n)) return "—"; return n.toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function fmt(n,d){ if(n===null||n===undefined||!isFinite(n)) return "—"; return Number(n).toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d}); }
   function signed(n,d){ if(Math.abs(n)<Math.pow(10,-d)/2) n=0; return (n>=0?"+":"")+fmt(n,d); }
   function mmss(ms){ var s=Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
 
@@ -659,6 +743,11 @@
     els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: 1×/"+n+"×/"+m+"×BPF";
     els.tableTitle.textContent="성분별 SNR 표 (BPF 1×~"+s.maxMult+"× 순위)";
     els.g147v.setAttribute("aria-label", m+"× − "+n+"× 차이");
+    els.sumK71.textContent=n+"× − 1× (평균 / 순간 최저)";
+    els.sumK76.textContent=n+"× − "+(n-1)+"× (간격)";
+    els.sumK68.textContent=(n-1)+"× − "+(n+1)+"× (쏠림)";
+    els.sumK31.textContent="3× − 1× (저차 배수)";
+    els.sumK141.textContent=m+"× ≤ 1× 비율";
     if(!running && !lastFrame) els.vSmall.textContent="분석을 시작하면 "+n+"×BPF 피크의 구간(면압 과다 / 적정 / 접촉 부족)으로 실시간 판정합니다. "+m+"×는 참고 지표입니다.";
   }
   function renderDerived(keepTable){
@@ -687,6 +776,7 @@
         refRow("frNeigh","idle","측정 대기","7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 6×·7×가 같이 내려가면 면압·접촉력 부족, 7× 유지에 6×만 상승(7×−6× 축소)이면 일부 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날 간격·개별 날 접촉 편차(미세 진동)로 봅니다.");
         els.kNeigh.textContent="—"; els.kNeighS.textContent="측정 대기";
         els.refSumBadge.className="sumbadge idle"; els.refSumBadge.textContent="대기";
+        resetSummary();
       }
     }
   }
@@ -834,6 +924,8 @@
       if(c.kind==="side") return measureRow(sbData, sbPow, sbBinHz, c, s, capHalf);
       return measureRow(freqData, pow, binHz, c, s, 0);
     });
+    var rawPow={};   // 평활 전 순간 대역 신호 파워 — 0.5초 순간 최저는 dB가 아니라 파워를 0.5초 평균해서 잰다
+    for(var ri=0;ri<rows.length;ri++){ if(rows[ri].kind==="bpf") rawPow[rows[ri].mult]=rows[ri].sigPow; }
     smoothBpfRows({rows:rows}, performance.now());
     var bpfRows=rows.filter(function(r){ return r.kind==="bpf"; })
                      .sort(function(a,b){ return b.snr-a.snr; });
@@ -846,7 +938,7 @@
     // 저역 광대역 기울기: 300–2,000Hz 중앙값 − 고역 8–12kHz 바닥 중앙값 (전체 스펙트럼 기울기 보정)
     var m300=bandMedianDb(freqData, binHz, 300, 2000), m8k=bandMedianDb(freqData, binHz, 8000, 12000);
     var cavTilt=(isFinite(m300)&&isFinite(m8k)) ? m300-m8k : NaN;
-    return {rows:rows, bpfRows:bpfRows, binHz:binHz, eff:eff, res:res, cav:cav, cavStat:cavStat, body:body, sbCap:capHalf, cavTilt:cavTilt};
+    return {rows:rows, bpfRows:bpfRows, binHz:binHz, eff:eff, res:res, cav:cav, cavStat:cavStat, body:body, sbCap:capHalf, cavTilt:cavTilt, rawPow:rawPow};
   }
 
   /* ---------- 판정 ---------- */
@@ -953,6 +1045,9 @@
       baseline.n+"× SNR <b>"+fmt(baseline.snrN,1)+"dB</b>·대역 <b>"+fmt(baseline.bandN,1)+"dB</b>, "+(baseline.n*2)+"× SNR <b>"+fmt(baseline.snr2N,1)+"dB</b>·대역 <b>"+fmt(baseline.band2N,1)+"dB</b>.";
     if(isFinite(toNum(baseline.cavTilt))||isFinite(toNum(baseline.sideRatio))||isFinite(toNum(baseline.a2))||isFinite(toNum(baseline.gap76))){
       txt+="<br>기준선 값(기계 점검): 저역−고역 "+(isFinite(toNum(baseline.cavTilt))?signed(baseline.cavTilt,1)+"dB":"—")+" · 측대역−본체 "+(isFinite(toNum(baseline.sideRatio))?signed(baseline.sideRatio,1)+"dB":"—")+" · 2×RSF−1×RSF "+(isFinite(toNum(baseline.a2))?signed(baseline.a2,1)+"dB":"—")+" · 2~5×RSF −14dB↑ "+(isFinite(toNum(baseline.hits))?baseline.hits+"개":"—")+" · "+n+"×−"+(n-1)+"× "+(isFinite(toNum(baseline.gap76))?signed(baseline.gap76,1)+"dB":"—");
+    }
+    if(isFinite(toNum(baseline.r31))||isFinite(toNum(baseline.p14le1))){
+      txt+="<br>종합 판단 기준선: 3×−1× "+(isFinite(toNum(baseline.r31))?signed(baseline.r31,1)+"dB":"—")+" · "+m+"×≤1× "+(isFinite(toNum(baseline.p14le1))?fmt(baseline.p14le1,1)+"%":"—");
     }
     if(baselineMismatch()){
       txt+="<br><b>⚠ 현재 설정(홀 "+s.holes+"개·블레이드 "+s.blades+"개·지배 배수 "+n+"×/"+m+"×)이 기준선 저장 때와 다릅니다.</b> 비교가 왜곡되므로 판정을 비활성화했습니다. 새 조건의 정상 상태에서 다시 저장하세요.";
@@ -1112,6 +1207,135 @@
     els.refSumBadge.textContent=parts.length?parts.join(" · "):"정상";
   }
 
+  /* ---------- 종합 판단 (5지표 한 줄 판단 · 문헌/경험 구분) ---------- */
+  function resetSummary(){
+    var s=settings(), n=s.n, m=s.m;
+    if(!els.sumLine) return;
+    els.sumLine.textContent="분석을 시작하면 "+n+"×−1× · "+n+"×−"+(n-1)+"× · "+(n-1)+"×−"+(n+1)+"× · 3×−1× · "+m+"×≤1× 비율을 묶어 한 줄로 판단합니다.";
+    els.sumLine.className="sumline idle";
+    els.sumTag.className="sumbadge idle"; els.sumTag.textContent="대기";
+    els.sumV71.textContent="—"; els.sumV76.textContent="—"; els.sumV68.textContent="—"; els.sumV31.textContent="—"; els.sumV141.textContent="—";
+    els.sumS71.textContent="측정 대기";
+    els.sumS76.textContent="넓으면 깨끗 · 좁으면 홀 막힘·공진 참고";
+    els.sumS68.textContent="0 근처·둘 다 높으면 미세 진동 · "+(n-1)+"×만 크면 막힘·공진";
+    els.sumS31.textContent="측정 대기";
+    els.sumS141.textContent="높을수록 과압 없음·가벼운 접촉";
+    els.sumBasis.textContent="근거 요약 — 측정 대기";
+    els.sumBase.textContent="";
+    els.sumNote1.style.display=""; els.sumNote1.textContent=SUMMARY_NOTE1;
+    els.sumNote2.style.display=""; els.sumNote2.textContent=SUMMARY_NOTE2;
+  }
+  // 지표 조합 → 한 줄 판단. 평균값(흔들림 제거)을 쓰고, 순간 최저는 0.5초 창 최솟값.
+  function summaryJudge(v, s, zone, base){
+    var th=thresholds(), n=s.n, m=s.m, risk=riskDb(th), sens=sensCfg();
+    var out={cls:"ok", parts:[], cells:{}, baseLine:""};
+    var rank={ok:0,warn:1,bad:2};
+    var bump=function(c){ if(rank[c]>rank[out.cls]) out.cls=c; };
+    // ① 접촉 구간(n×−1×) — 기존 1×+여유값·위험선 안전선 그대로
+    var contact="접촉 적정", ccls="ok";
+    if(zone==="over"){ contact="면압 과다 — 면압을 낮추세요"; ccls="bad"; }
+    else if(zone==="lack"){ contact="접촉 부족 — 더 낮추지 마세요"; ccls="bad"; }
+    else if(zone==="risk"){ contact="⚠ 1× 접촉 직전 — 면압 소폭 올리세요"; ccls="bad"; }
+    else if(zone==="caution"){ contact="접촉 부족 주의"; ccls="warn"; }
+    bump(ccls); out.parts.push(contact);
+    // ② 과압 — m× ≤ 1× 비율(고차 충격 고조파 소실)
+    var hasP14=!!(v.hasP14 && v.p14!==null && isFinite(v.p14));
+    if(hasP14){
+      if(v.p14>=60){ out.cells.s141="과압 없음(가벼운 접촉)"; if(zone!=="over") out.parts.push("과압 없음"); }
+      else if(v.p14>=30){ out.cells.s141="과압 경계 — "+m+"× 충격 일부 지속"; bump("warn"); if(zone!=="over") out.parts.push(m+"× 충격 일부 지속(과압 경계)"); }
+      else { out.cells.s141="과압·금속 충격 우세 — "+m+"× 충격 확인"; bump("bad"); if(zone!=="over") out.parts.push(m+"× 충격 우세(과압·금속 충격 확인)"); }
+    } else out.cells.s141="측정 대기";
+    // ③ 배수 구조 — n×−(n−1)× 간격 · (n−1)×−(n+1)× 쏠림 · 3×−1×
+    var g76=v.g76, sym=v.sym, r31=v.r31;
+    var g78=(isFinite(g76)&&isFinite(sym))?g76-sym:NaN;
+    var symRise=isFinite(g76)&&isFinite(g78)&&g76<=sens.nbSymSpan&&g78<=sens.nbSymSpan&&Math.abs(g76-g78)<=sens.nbSym;
+    var struct="";
+    if(!isFinite(g76)){ out.cells.s76="측정 대기"; }
+    else if(g76<=sens.nbGapB){ struct=(n-1)+"× 근접 — 일부 홀 막힘·4~5 kHz 공진 의심"; out.cells.s76="매우 좁음 — "+n+"×에 근접(막힘·공진 의심)"; bump("bad"); }
+    else if(symRise){ struct=(n-1)+"×·"+(n+1)+"× 동반 상승(칼날·샤프트 미세 진동 참고)"; out.cells.s76="좁음 · "+n+"×−"+(n+1)+"× 동반 상승"; bump("warn"); }
+    else if(g76>=SUMMARY_CLEAN_G76 && isFinite(r31) && r31<=SUMMARY_QUIET_R31){ struct="배수 구조 깨끗"; out.cells.s76="넓음 — 깨끗"; }
+    else if(g76<SUMMARY_CLEAN_G76 && !(isFinite(r31)&&r31<=SUMMARY_QUIET_R31)){ struct=(n-1)+"×·3× 다소 상승(일부 홀 막힘·공진 참고)"; out.cells.s76="다소 좁음 — 일부 홀 막힘·공진 참고"; bump(r31>8?"bad":"warn"); }
+    else if(g76<SUMMARY_CLEAN_G76){ struct=(n-1)+"× 다소 상승(일부 홀 막힘·공진 참고)"; out.cells.s76="다소 좁음 — 일부 홀 막힘·공진 참고"; bump("warn"); }
+    else { struct="3× 다소 상승(저차 배수 잡음 참고)"; out.cells.s76="넓음 — 깨끗"; bump(r31>8?"bad":"warn"); }
+    if(struct) out.parts.push(struct);
+    if(!isFinite(sym)) out.cells.s68="측정 대기";
+    else if(symRise) out.cells.s68="대칭 상승 — 칼날·샤프트 미세 진동 참고";
+    else if(isFinite(g76) && g76>=SUMMARY_CLEAN_G76){
+      if(sym>=3) out.cells.s68="6× 우세(쏠림) — "+n+"× 간격 넓어 정상 범위";
+      else if(sym<=-3) out.cells.s68="8× 우세 — 확인 참고";
+      else out.cells.s68="0 근처 대칭 — 정상 범위";
+    }
+    else if(sym>=3) out.cells.s68="6× 쏠림 — 공진·막힘 참고";
+    else if(sym<=-3) out.cells.s68="8× 우세 — 확인 참고";
+    else out.cells.s68="0 근처 대칭 — 대칭 상승 아님";
+    if(!isFinite(r31)) out.cells.s31="측정 대기";
+    else if(r31<=SUMMARY_QUIET_R31) out.cells.s31="저차 배수 조용";
+    else if(r31<=SUMMARY_HIGH_R31) out.cells.s31="다소 상승 — 저차 배수 잡음 참고";
+    else if(r31<=8) out.cells.s31="상승 — 저차 배수 잡음 확인";
+    else out.cells.s31="뚜렷 — 기어·저주파 확인";
+    // ④ 0.5초 순간 최저 — 전체가 적정 구간일 때, 짧은 창이 착지대(1×+여유값) 아래로 내려갔는가
+    var dip=v.gapMin;
+    if(zone==="ok" && dip!==null && isFinite(dip)){
+      if(dip<=0){ bump("bad"); out.parts.push("순간 접촉 붕괴 감지(칩 붙음·홀 막힘 확인)"); }
+      else if(dip<=th.margin){ bump("warn"); out.parts.push("순간 접촉 약화 감지(칩 붙음 확인)"); }
+    }
+    // ⑤ 호기 기준선 Δ 비교(있을 때만 · 기존 저장분은 값이 없으면 건너뜀)
+    if(base){
+      var bp=[];
+      if(isFinite(toNum(base.gap76)) && isFinite(g76)){
+        var d76=g76-toNum(base.gap76); bp.push(n+"×−"+(n-1)+"× "+signed(d76,1)+"dB");
+        if(d76<=-sens.nbDB && !(g76<=sens.nbGapB) && !symRise){ out.parts.push("기준선 대비 "+(n-1)+"× 간격 축소(Δ "+signed(d76,1)+" dB)"); bump("warn"); }
+      }
+      if(isFinite(toNum(base.r31)) && isFinite(r31)){
+        var d31=r31-toNum(base.r31); bp.push("3×−1× "+signed(d31,1)+"dB");
+        if(d31>=3){ out.parts.push("기준선 대비 3×−1× "+signed(d31,1)+" dB 상승"); bump("warn"); }
+      }
+      if(isFinite(toNum(base.p14le1)) && hasP14){
+        var dp=v.p14-toNum(base.p14le1); bp.push(m+"×≤1× "+(dp>=0?"+":"")+fmt(dp,1)+"%p");
+        if(dp<=-15){ out.parts.push("기준선 대비 "+m+"×≤1× "+fmt(dp,1)+"%p(충격 증가)"); bump("warn"); }
+      }
+      out.baseLine = (bp.length ? ("기준선 대비(Δ): "+bp.join(" · "))
+        : ("기준선에 "+n+"×−"+(n-1)+"×·3×−1×·"+m+"×≤1× 값을 비교할 수 없습니다"))
+        + ((!isFinite(toNum(base.r31))||!isFinite(toNum(base.p14le1))) ? (" · 기준선에 "+(!isFinite(toNum(base.r31))?"3×−1×":"")+(!isFinite(toNum(base.r31))&&!isFinite(toNum(base.p14le1))?"·":"")+(!isFinite(toNum(base.p14le1))?m+"×≤1×":"")+" 값이 없음 — 정상 상태에서 다시 저장하면 Δ 비교가 켜집니다.") : "");
+    }
+    out.line=out.parts.join(" · ");
+    return out;
+  }
+  function renderSummary(v, s, zone){
+    if(!els.sumLine) return;
+    var th=thresholds(), n=s.n, m=s.m;
+    var baseMatch=baseline?baselineMismatch():false;
+    var base=(baseline && !baseMatch)?baseline:null;
+    var st=summaryJudge(v, s, zone, base);
+    els.sumLine.textContent=st.line;
+    els.sumLine.className="sumline "+st.cls;
+    els.sumTag.className="sumbadge "+st.cls;
+    els.sumTag.textContent=(st.cls==="ok"?"양호":(st.cls==="warn"?"참고":"점검 필요"));
+    els.sumV71.textContent=isFinite(v.gapAvg)?signed(v.gapAvg,1)+" dB":"—";
+    var dip=v.gapMin;
+    els.sumS71.innerHTML=(dip!==null&&isFinite(dip))
+      ? ("0.5초 최저 <span class=\""+(dip<=0?"b":(dip<=th.margin?"w":"g"))+"\">"+signed(dip,1)+" dB</span> · 현재 "+signed(v.gapCur,1)+" dB")
+      : "0.5초 최저 계산 중… · 현재 "+signed(v.gapCur,1)+" dB";
+    els.sumV76.textContent=isFinite(v.g76)?signed(v.g76,1)+" dB":"—";
+    els.sumS76.textContent=(st.cells.s76||"측정 대기")+(isFinite(v.g76Cur)?" · 현재 "+signed(v.g76Cur,1)+" dB":"");
+    els.sumV68.textContent=isFinite(v.sym)?signed(v.sym,1)+" dB":"—";
+    els.sumS68.textContent=(st.cells.s68||"측정 대기")+(isFinite(v.symCur)?" · 현재 "+signed(v.symCur,1)+" dB":"");
+    els.sumV31.textContent=isFinite(v.r31)?signed(v.r31,1)+" dB":"—";
+    els.sumS31.textContent=(st.cells.s31||"측정 대기")+(isFinite(v.r31Cur)?" · 현재 "+signed(v.r31Cur,1)+" dB":"");
+    els.sumV141.textContent=v.hasP14?fmt(v.p14,1)+"%":"—";
+    els.sumS141.textContent=v.hasP14?((st.cells.s141||"")+" · 표본 "+(v.n14||0).toLocaleString("ko-KR")+"프레임"):"측정 대기";
+    els.sumBasis.textContent="근거 — "+n+"×−1× 평균 "+signed(v.gapAvg,1)+" dB(여유 1×+"+fmt(th.margin,1)+" dB · 위험 ≤1×+"+fmt(riskDb(th),1)+" dB) · 0.5초 순간 최저 "+(dip!==null&&isFinite(dip)?signed(dip,1)+" dB":"—")+" · "+n+"×−"+(n-1)+"× "+signed(v.g76,1)+" dB · "+(n-1)+"×−"+(n+1)+"× "+signed(v.sym,1)+" dB · 3×−1× "+signed(v.r31,1)+" dB · "+m+"×≤1× "+(v.hasP14?fmt(v.p14,1)+"%":"—");
+    if(base){
+      els.sumNote1.style.display="none";
+      els.sumBase.textContent=st.baseLine;
+    } else {
+      els.sumNote1.style.display="";
+      els.sumNote1.textContent=baseline ? "※ 현재 설정(홀·블레이드)이 기준선 저장 때와 달라 기준선 Δ 비교를 끕니다 — 같은 설정에서 정상 기준선을 다시 저장하세요" : SUMMARY_NOTE1;
+      els.sumBase.textContent="";
+    }
+    els.sumNote2.style.display=""; els.sumNote2.textContent=SUMMARY_NOTE2;
+  }
+
   /* ---------- 렌더 ---------- */
   function setVerdict(cls, badge, line, wrap){
     els.verdict.className="verdict"+(cls?" "+cls:"");
@@ -1230,6 +1454,38 @@
     els.kResS.innerHTML="20초 헌팅폭 "+s.n+"× "+fmt(w7,1)+"dB · 4–5k "+fmt(wres,1)+"dB";
     lastFrame.hunt7=w7; lastFrame.huntRes=wres; lastFrame.sbRatio=sbRatio;
 
+    // 종합 판단(5지표) 누적 — 평균·0.5초 순간 최저·14×≤1× 비율
+    var r6=byMult[s.n-1], r8=byMult[s.n+1], r3=byMult[3];
+    var g76c=(isFinite(rN.bandDb)&&r6&&isFinite(r6.bandDb))?rN.bandDb-r6.bandDb:NaN;
+    var symc=(r6&&r8&&isFinite(r6.bandDb)&&isFinite(r8.bandDb))?r6.bandDb-r8.bandDb:NaN;
+    var r31c=(r3&&isFinite(r3.bandDb)&&isFinite(r1.bandDb))?r3.bandDb-r1.bandDb:NaN;
+    if(isFinite(g76c)){ acc.sumG76+=g76c; acc.sumG76N++; }
+    if(isFinite(symc)){ acc.sumSym+=symc; acc.sumSymN++; }
+    if(isFinite(r31c)){ acc.sumR31+=r31c; acc.sumR31N++; }
+    var sigOk=isFinite(r1.bandDb)&&r1.bandDb>-95&&isFinite(rN.bandDb)&&rN.bandDb>-95;
+    if(sigOk){
+      acc.c14++; if(r2N.bandDb<=r1.bandDb) acc.c14le1++;
+      var rawP=res.rawPow||{}, p1=rawP[1], pN=rawP[s.n];
+      if(isFinite(p1)&&isFinite(pN)&&p1>1e-9&&pN>1e-9&&elapsedNow>=1500){
+        shortPowBuf.push({t:nowMs, p1:p1, pN:pN});
+        while(shortPowBuf.length && nowMs-shortPowBuf[0].t>SHORT_WIN_MS) shortPowBuf.shift();
+        if(shortPowBuf.length>=4 && nowMs-shortPowBuf[0].t>=SHORT_WIN_MS-90){
+          var s1=0, sn=0; for(var sb=0;sb<shortPowBuf.length;sb++){ s1+=shortPowBuf[sb].p1; sn+=shortPowBuf[sb].pN; }
+          var gs=10*Math.log10(sn/s1);
+          if(acc.shortMin===null || gs<acc.shortMin) acc.shortMin=gs;
+        }
+      }
+    }
+    var sumVals={
+      gapAvg: acc.gapDb/acc.n, gapCur: gap, gapMin: acc.shortMin,
+      g76: acc.sumG76N?acc.sumG76/acc.sumG76N:NaN, g76Cur: g76c,
+      sym: acc.sumSymN?acc.sumSym/acc.sumSymN:NaN, symCur: symc,
+      r31: acc.sumR31N?acc.sumR31/acc.sumR31N:NaN, r31Cur: r31c,
+      p14: acc.c14?acc.c14le1/acc.c14*100:null, hasP14: acc.c14>0, n14: acc.c14
+    };
+    lastFrame.sumVals=sumVals;
+    renderSummary(sumVals, s, zone);
+
     // 주파수별 기계 이상 점검 참고 — 1차 의심 선별(절대 dB 표준 없음 · 기준선 Δ · 지속 창)
     var refRaw=computeRefRaw(res, s, sbMax, sideValid, sideEma);
     var refOut=judgeRef(refRaw, sens, baseline);
@@ -1281,7 +1537,7 @@
     if(nowMs-lastStatusAt>250){
       lastStatusAt=nowMs;
       var el=elapsedBefore+(performance.now()-startAt);
-      setStatus((mode==="file" && fileName ? "파일 분석 중 (무음 반복) — "+fileName : "마이크 실시간 분석 중")+
+      setStatus((mode==="file" && fileName ? ("파일 분석 중 ("+(fileLoopOn?"무음 반복":"1회 재생")+") — "+fileName) : "마이크 실시간 분석 중")+
         " · "+mmss(el)+" · 샘플 "+acc.n.toLocaleString("ko-KR")+"회", true);
     }
   }
@@ -1313,6 +1569,7 @@
     if(lastFrame.n!==n || lastFrame.m!==m){
       setVerdict("", "설정 변경 — 다시 측정",
         "지배 배수가 "+lastFrame.n+"×/"+lastFrame.m+"×에서 "+n+"×/"+m+"×로 바뀌었습니다. 직전 측정값은 새 구성의 성분이 아니라서 그대로 판정할 수 없습니다. 새 설정으로 다시 측정하세요.", true);
+      if(els.sumLine){ els.sumLine.className="sumline idle"; els.sumLine.textContent="설정 변경 — 다시 측정하면 새 구성으로 종합 판단을 계산합니다."; els.sumTag.className="sumbadge idle"; els.sumTag.textContent="대기"; }
       return;
     }
     var zone=zoneOf({bandDb:lastFrame.bandN, snr:lastFrame.snrN}, {bandDb:lastFrame.band1},
@@ -1340,6 +1597,7 @@
     els.g71v.textContent=signed(gap,1)+" dB";
     els.g71s.className="gstat "+gi.bCls; els.g71s.textContent=gi.bTxt;
     els.gInstr.textContent=gi.instr;
+    if(lastFrame.sumVals) renderSummary(lastFrame.sumVals, s, zone);
   }
 
   /* ---------- 직전 측정 스냅샷 저장·복원 ---------- */
@@ -1364,6 +1622,11 @@
         kCav:snapEl(els.kCav), kCavS:snapEl(els.kCavS),
         kNeigh:snapEl(els.kNeigh), kNeighS:snapEl(els.kNeighS), kNeighK:snapEl(els.kNeighK),
         g147v:snapEl(els.g147v), g147s:snapEl(els.g147s), g71v:snapEl(els.g71v), g71s:snapEl(els.g71s), gInstr:snapEl(els.gInstr),
+        sumLine:snapEl(els.sumLine), sumTag:snapEl(els.sumTag), sumBasis:snapEl(els.sumBasis),
+        sumV71:snapEl(els.sumV71), sumS71:snapEl(els.sumS71), sumV76:snapEl(els.sumV76), sumS76:snapEl(els.sumS76),
+        sumV68:snapEl(els.sumV68), sumS68:snapEl(els.sumS68), sumV31:snapEl(els.sumV31), sumS31:snapEl(els.sumS31),
+        sumV141:snapEl(els.sumV141), sumS141:snapEl(els.sumS141), sumNote1:snapEl(els.sumNote1), sumBase:snapEl(els.sumBase),
+        sumNote1Disp: els.sumNote1 ? els.sumNote1.style.display : "",
         refs:["frCav","frSide","frAlign","frBolt","frNeigh"].map(function(k){ return [snapEl($(k+"B")), snapEl($(k+"V")), snapEl($(k+"W"))]; }),
         refSum:snapEl(els.refSumBadge), tbody:els.tbody.innerHTML
       };
@@ -1410,6 +1673,11 @@
     applyEl(els.kCav,u.kCav); applyEl(els.kCavS,u.kCavS);
     applyEl(els.kNeigh,u.kNeigh); applyEl(els.kNeighS,u.kNeighS); applyEl(els.kNeighK,u.kNeighK);
     applyEl(els.g147v,u.g147v); applyEl(els.g147s,u.g147s); applyEl(els.g71v,u.g71v); applyEl(els.g71s,u.g71s); applyEl(els.gInstr,u.gInstr);
+    applyEl(els.sumLine,u.sumLine); applyEl(els.sumTag,u.sumTag); applyEl(els.sumBasis,u.sumBasis);
+    applyEl(els.sumV71,u.sumV71); applyEl(els.sumS71,u.sumS71); applyEl(els.sumV76,u.sumV76); applyEl(els.sumS76,u.sumS76);
+    applyEl(els.sumV68,u.sumV68); applyEl(els.sumS68,u.sumS68); applyEl(els.sumV31,u.sumV31); applyEl(els.sumS31,u.sumS31);
+    applyEl(els.sumV141,u.sumV141); applyEl(els.sumS141,u.sumS141); applyEl(els.sumNote1,u.sumNote1); applyEl(els.sumBase,u.sumBase);
+    if(els.sumNote1 && typeof u.sumNote1Disp==="string") els.sumNote1.style.display=u.sumNote1Disp;
     ["frCav","frSide","frAlign","frBolt","frNeigh"].forEach(function(k,i){
       var t=(u.refs||[])[i]||[];
       applyEl($(k+"B"),t[0]); applyEl($(k+"V"),t[1]); applyEl($(k+"W"),t[2]);
@@ -1617,8 +1885,10 @@
   }
   function resetAcc(){
     acc={n:0,rankN:0,rank2N:0,snrN:0,snr2N:0,bandN:0,band2N:0,band1:0,gapDb:0,d147:0,res:0,cav:0,sbRatio:0,
+         sumG76:0,sumG76N:0,sumSym:0,sumSymN:0,sumR31:0,sumR31N:0,c14:0,c14le1:0,shortMin:null,
          zoneMs:{over:0,risk:0,ok:0,caution:0,lack:0}};
     zoneCandidate=null; zoneConfirmed=null; zoneSince=0; lastFrameAt=0; zoneRawBuf=[];
+    shortPowBuf=[];
     wearSince=0; wearActive=false; clipUntil=0; lowSince=0;
     huntBuf=[]; trendBuf=[]; trackedBpf=0; lastFrame=null; lastStatusAt=0;
     emaSpec=null; emaSpecT=0; bandSm={}; bandSmT=0; sideEma=null;
@@ -1652,8 +1922,20 @@
     loop();
   }
   function stopSource(){
-    if(source){ try{ source.disconnect(); }catch(e){} if(source.stop){ try{ source.stop(); }catch(e){} } source=null; }
+    if(source){ try{ source.onended=null; }catch(e){} try{ source.disconnect(); }catch(e){} if(source.stop){ try{ source.stop(); }catch(e){} } source=null; }
     if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+  }
+  // 측정 종료(수동 중지·파일 1회 재생 끝) — 최종 판정 확정·이력 저장
+  function finishRun(prefix){
+    if(!running) return;
+    running=false; cancelAnimationFrame(rafId);
+    elapsedBefore += performance.now()-startAt;
+    stopSource(); releaseWakeLock();
+    els.btnStop.disabled=true; els.btnMic.disabled=false;
+    setStatus(prefix+" · 총 "+mmss(elapsedBefore)+" · 이력 저장됨", false);
+    finalJudge();
+    renderAB(lastFrame ? {band14:lastFrame.band2N, gap:lastFrame.gap, res:lastFrame.res} : {band14:0,gap:0,res:0});
+    saveSession();
   }
   function loop(){
     if(!running) return;
@@ -1712,6 +1994,9 @@
       res:acc.res/acc.n, cav:acc.cav/acc.n, sb:acc.sbRatio/acc.n,
       g76:(lastFrame&&lastFrame.refRaw&&isFinite(lastFrame.refRaw.g76))?lastFrame.refRaw.g76:null,
       sym68:(lastFrame&&lastFrame.refRaw&&isFinite(lastFrame.refRaw.sym))?lastFrame.refRaw.sym:null,
+      g31:(acc.sumR31N?acc.sumR31/acc.sumR31N:null),
+      p14le1:(acc.c14?acc.c14le1/acc.c14*100:null),
+      sum:(lastFrame&&lastFrame.sumVals)?summaryJudge(lastFrame.sumVals, s, zone, (baseline&&!baselineMismatch())?baseline:null).line:null,
       dur:mmss(elapsedBefore), mode:mode
     };
     saveHistory(rec);
@@ -1744,7 +2029,9 @@
       html+='<div class="row"><b>'+(i+1)+'. '+d.toLocaleString("ko-KR")+'</b> · '+(r.src||"—")+
         ' · <span class="'+zoneClass(r.zone)+'">'+(r.zone||"—")+'</span><br>'+
         'RPM '+fmt(r.rpmIn,0)+(isFinite(r.rpmTrack)?'→'+fmt(r.rpmTrack,1):"")+' · 홀 '+r.holes+'/'+r.blades+' (n='+r.n+'×) · '+(r.dur||"")+'<br>'+
-        '7×−1× '+signed(r.gap,1)+'dB · 14×−7× '+signed(r.d147,1)+'dB · SNR '+fmt(r.snrN,1)+'/'+fmt(r.snr2N,1)+'dB · 4–5k '+fmt(r.res,1)+'dB</div>';
+        '7×−1× '+signed(r.gap,1)+'dB · 14×−7× '+signed(r.d147,1)+'dB · SNR '+fmt(r.snrN,1)+'/'+fmt(r.snr2N,1)+'dB · 4–5k '+fmt(r.res,1)+'dB'+
+        (isFinite(toNum(r.g31))?'<br>7×−6× '+signed(r.g76,1)+'dB · 6×−8× '+signed(r.sym68,1)+'dB · 3×−1× '+signed(r.g31,1)+'dB · 14×≤1× '+fmt(r.p14le1,1)+'%':'')+
+        (r.sum?'<br><b>'+escHtml(r.sum)+'</b>':'')+'</div>';
     });
     els.histList.innerHTML=html;
   }
@@ -1762,18 +2049,22 @@
   }
   function buildCsv(){
     var h=loadHistory();
-    var rows=[["시각","입력","RPM입력","실측RPM","블레이드","다이홀","지배배수","판정","7x-1x_dB","14x-7x_dB","7x_SNR_dB","14x_SNR_dB","4-5kHz_dB","캐비테이션_dB","측대역비_dB","측정시간","7x-6x_dB","6x-8x_dB"]];
+    var rows=[["시각","입력","RPM입력","실측RPM","블레이드","다이홀","지배배수","판정","7x-1x_dB","14x-7x_dB","7x_SNR_dB","14x_SNR_dB","4-5kHz_dB","캐비테이션_dB","측대역비_dB","측정시간","7x-6x_dB","6x-8x_dB","3x-1x_dB","14x_le_1x_pct"]];
     if(!h.length && lastFrame){
+      var sv=lastFrame.sumVals||{};
       h=[{ts:Date.now(), src:(mode==="file"?fileName:"마이크")||"현재", rpmIn:settings().rpm, rpmTrack:lastFrame.rpm,
           blades:settings().blades, holes:settings().holes, n:settings().n,
           zone:zoneInfo(lastFrame.zone,settings()).short, gap:lastFrame.gap, d147:lastFrame.d147,
           snrN:lastFrame.snrN, snr2N:lastFrame.snr2N, res:lastFrame.res, cav:lastFrame.cav,
-          sb:lastFrame.sbRatio||0, dur:""}];
+          sb:lastFrame.sbRatio||0, dur:"",
+          g76:(lastFrame.refRaw&&isFinite(lastFrame.refRaw.g76))?lastFrame.refRaw.g76:null,
+          sym68:(lastFrame.refRaw&&isFinite(lastFrame.refRaw.sym))?lastFrame.refRaw.sym:null,
+          g31:isFinite(sv.r31)?sv.r31:null, p14le1:isFinite(sv.p14)?sv.p14:null}];
     }
     h.forEach(function(r){
       rows.push([new Date(r.ts).toLocaleString("ko-KR"), r.src, fmt(r.rpmIn,0), fmt(r.rpmTrack,1),
         r.blades, r.holes, r.n, r.zone, fmt(r.gap,2), fmt(r.d147,2), fmt(r.snrN,2), fmt(r.snr2N,2),
-        fmt(r.res,2), fmt(r.cav,2), fmt(r.sb,2), r.dur, fmt(r.g76,2), fmt(r.sym68,2)]);
+        fmt(r.res,2), fmt(r.cav,2), fmt(r.sb,2), r.dur, fmt(r.g76,2), fmt(r.sym68,2), fmt(r.g31,2), fmt(r.p14le1,1)]);
     });
     return "\ufeff"+rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
   }
@@ -1808,11 +2099,15 @@
       return ctx.decodeAudioData(buf);
     }).then(function(audioBuf){
       stopSource();
+      fileLoopOn=!!(els.fileLoop && els.fileLoop.checked);
       source=ctx.createBufferSource();
-      source.buffer=audioBuf; source.loop=true;
+      source.buffer=audioBuf; source.loop=fileLoopOn;
+      source.onended=function(){ if(running && mode==="file") finishRun("파일 분석 완료 (1회 전체)"); };
       source.connect(analyser); source.connect(sbAnalyser); // 스피커로는 연결하지 않음
       source.start();
-      begin("file","파일 분석 중 (반복 재생, 무음): "+fileName+" · 길이 "+fmt(audioBuf.duration,1)+"초 · "+audioBuf.sampleRate+"Hz");
+      begin("file",
+        (fileLoopOn ? "파일 분석 중 (반복 재생, 무음): "+fileName : "파일 분석 중 (1회 재생, 무음): "+fileName)+
+        " · 길이 "+fmt(audioBuf.duration,1)+"초 · "+audioBuf.sampleRate+"Hz"+(fileLoopOn?"":" · 끝나면 자동 종료"));
     }).catch(function(err){
       setStatus("파일을 디코딩하지 못했습니다: "+fileName+" ("+(err&&err.message?err.message:err)+")", false);
     });
@@ -1821,14 +2116,7 @@
 
   els.btnStop.addEventListener("click", function(){
     if(!running) return;
-    running=false; cancelAnimationFrame(rafId);
-    elapsedBefore += performance.now()-startAt;
-    stopSource(); releaseWakeLock();
-    els.btnStop.disabled=true; els.btnMic.disabled=false;
-    setStatus("측정 종료 · 총 "+mmss(elapsedBefore)+" · 이력 저장됨", false);
-    finalJudge();
-    renderAB(lastFrame ? {band14:lastFrame.band2N, gap:lastFrame.gap, res:lastFrame.res} : {band14:0,gap:0,res:0});
-    saveSession();
+    finishRun("측정 종료");
   });
 
   els.btnA.addEventListener("click", function(){
@@ -1872,7 +2160,9 @@
                a2:(rr.live1&&rr.live2&&isFinite(rr.a2))?rr.a2:null,
                hits:rr.live1?rr.hits:null,
                gap76:isFinite(rr.g76)?rr.g76:null,
-               sym68:isFinite(rr.sym)?rr.sym:null };
+               sym68:isFinite(rr.sym)?rr.sym:null,
+               r31:(acc.sumR31N?acc.sumR31/acc.sumR31N:null),
+               p14le1:(acc.c14?acc.c14le1/acc.c14*100:null) };
     storeSet("pfa2_baseline", baseline);
     wearSince=0; wearActive=false;
     renderBaselineInfo(null);
