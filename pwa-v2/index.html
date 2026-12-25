@@ -951,8 +951,8 @@
     var d=new Date(baseline.ts);
     var txt="기준선 저장됨 ("+d.toLocaleString("ko-KR")+", RPM "+fmt(baseline.rpm,0)+"·블레이드 "+baseline.blades+"개·다이 홀 "+baseline.holes+"개·지배 배수 "+baseline.n+"×/"+baseline.n*2+"×)"+(baseline.memo?" · 호기 메모 <b>"+escHtml(baseline.memo)+"</b>":"")+" — "+
       baseline.n+"× SNR <b>"+fmt(baseline.snrN,1)+"dB</b>·대역 <b>"+fmt(baseline.bandN,1)+"dB</b>, "+(baseline.n*2)+"× SNR <b>"+fmt(baseline.snr2N,1)+"dB</b>·대역 <b>"+fmt(baseline.band2N,1)+"dB</b>.";
-    if(isFinite(baseline.cavTilt)||isFinite(baseline.sideRatio)||isFinite(baseline.a2)||isFinite(baseline.gap76)){
-      txt+="<br>기준선 값(기계 점검): 저역−고역 "+(isFinite(baseline.cavTilt)?signed(baseline.cavTilt,1)+"dB":"—")+" · 측대역−본체 "+(isFinite(baseline.sideRatio)?signed(baseline.sideRatio,1)+"dB":"—")+" · 2×RSF−1×RSF "+(isFinite(baseline.a2)?signed(baseline.a2,1)+"dB":"—")+" · 2~5×RSF −14dB↑ "+(isFinite(baseline.hits)?baseline.hits+"개":"—")+" · "+n+"×−"+(n-1)+"× "+(isFinite(baseline.gap76)?signed(baseline.gap76,1)+"dB":"—");
+    if(isFinite(toNum(baseline.cavTilt))||isFinite(toNum(baseline.sideRatio))||isFinite(toNum(baseline.a2))||isFinite(toNum(baseline.gap76))){
+      txt+="<br>기준선 값(기계 점검): 저역−고역 "+(isFinite(toNum(baseline.cavTilt))?signed(baseline.cavTilt,1)+"dB":"—")+" · 측대역−본체 "+(isFinite(toNum(baseline.sideRatio))?signed(baseline.sideRatio,1)+"dB":"—")+" · 2×RSF−1×RSF "+(isFinite(toNum(baseline.a2))?signed(baseline.a2,1)+"dB":"—")+" · 2~5×RSF −14dB↑ "+(isFinite(toNum(baseline.hits))?baseline.hits+"개":"—")+" · "+n+"×−"+(n-1)+"× "+(isFinite(toNum(baseline.gap76))?signed(baseline.gap76,1)+"dB":"—");
     }
     if(baselineMismatch()){
       txt+="<br><b>⚠ 현재 설정(홀 "+s.holes+"개·블레이드 "+s.blades+"개·지배 배수 "+n+"×/"+m+"×)이 기준선 저장 때와 다릅니다.</b> 비교가 왜곡되므로 판정을 비활성화했습니다. 새 조건의 정상 상태에서 다시 저장하세요.";
@@ -964,6 +964,8 @@
 
   /* ---------- 주파수별 기계 이상 점검(1차 의심 선별) ---------- */
   function escHtml(v){ return String(v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  // 저장·복원(JSON) 뒤 null이 된 값은 숫자가 아니므로 NaN으로 본다(isFinite(null)이 true가 되는 것을 막는다)
+  function toNum(v){ return (typeof v==="number" && isFinite(v))?v:NaN; }
   // k×RSF 피크와 현저도(dB) — 16,384 고해상도 FFT(sbData, bin 폭의 절반)에서 잰다.
   // RSF 고조파는 서로 1×RSF(≈31–37 Hz)씩만 떨어져 있어 8,192 FFT로는 옆 고조파 주엽이 바닥 띠에 겹친다.
   // 현저도 = k×RSF 피크(±0.25×RSF) − 양옆 0.45~0.8×RSF 띠의 중앙값.
@@ -1002,10 +1004,10 @@
   function judgeRef(rr, sens, base){
     var out={}, st, useBase=!!base, n=rr.n||7, k;
     // 1) 저역 광대역 — 스펙트럼 기울기 보정: 300–2,000Hz 중앙값 − 고역 8–12kHz 바닥 중앙값
-    var cv=rr.cavTilt;
+    var cv=toNum(rr.cavTilt);
     if(!isFinite(cv)) out.cav={st:"na", val:"측정 불가", why:"저역·고역 대역 중앙값을 계산할 수 없습니다."};
-    else if(useBase && isFinite(base.cavTilt)){
-      var dc=cv-base.cavTilt;
+    else if(useBase && isFinite(toNum(base.cavTilt))){
+      var dc=cv-toNum(base.cavTilt);
       st= dc>=sens.cavDB?"bad":(dc>=sens.cavDW?"warn":"ok");
       out.cav={st:st, val:"저역 300–2,000Hz − 고역 8–12kHz = "+signed(cv,1)+" dB · 기준선 대비 "+signed(dc,1)+" dB (경계 +"+sens.cavDW+"/+"+sens.cavDB+")",
         why: st==="ok" ? "기준선 대비 저역 광대역이 올라오지 않음 — 정상 범위" : "저역 300–2,000Hz 광대역이 기준선보다 높음 — 공정수·유압 펌프 캐비테이션·공기 혼입 확인"};
@@ -1016,8 +1018,8 @@
     }
     // 2) 측대역 BPF±1×RSF vs BPF 본체
     if(!rr.sideValid) out.side={st:"na", val:"1×BPF 성분 약함 — 판정 보류", why:"BPF 본체가 잡음 바닥에 묻혀 측대역 비율을 잴 수 없습니다."};
-    else if(useBase && isFinite(base.sideRatio)){
-      var ds=rr.sideRatio-base.sideRatio;
+    else if(useBase && isFinite(toNum(base.sideRatio))){
+      var ds=rr.sideRatio-toNum(base.sideRatio);
       st= ds>=sens.sideDB?"bad":(ds>=sens.sideDW?"warn":"ok");
       out.side={st:st, val:"측대역−BPF본체 = "+signed(rr.sideRatio,1)+" dB · 기준선 대비 "+signed(ds,1)+" dB (경계 +"+sens.sideDW+"/+"+sens.sideDB+")",
         why: st==="ok" ? "측대역 비율이 기준선과 비슷 — 정상 범위" : "BPF±1×RSF 측대역이 기준선보다 올라옴 — 칼날 편마모·축 편심 확인"};
@@ -1027,11 +1029,11 @@
         why: st==="ok" ? "측대역이 본체를 넘어서지 않음 — 기준선 저장 후 Δ 판정 권장" : "BPF±1×RSF 측대역이 본체와 맞먹음 — 칼날 일부 이빠짐·축 편심 확인"};
     }
     // 3) 축 정렬 — 2×RSF vs 1×RSF (성분이 뚜렷한 피크일 때만 비율 비교)
-    var live1=rr.prom[1]>=sens.prom, live2=rr.prom[2]>=sens.prom, a2=rr.a2;
+    var live1=rr.prom[1]>=sens.prom, live2=rr.prom[2]>=sens.prom, a2=toNum(rr.a2);
     if(!live2) out.align={st:"ok", val:"2×RSF 성분 약함(현저도 "+fmt(rr.prom[2],1)+" dB < "+sens.prom+" dB)", why:"2×RSF가 뚜렷한 피크가 아니라 비율 비교 대상이 아닙니다 — 정상 범위"};
     else if(!live1) out.align={st:"warn", val:"2×RSF 단독 — 1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB)", why:"1×RSF가 뚜렷하지 않아 비율 비교 불가 — 2×RSF 단독 상승이면 정렬·체결부 확인"};
-    else if(useBase && isFinite(base.a2)){
-      var da=a2-base.a2;
+    else if(useBase && isFinite(toNum(base.a2))){
+      var da=a2-toNum(base.a2);
       st= da>=sens.alignDB?"bad":(da>=sens.alignDW?"warn":"ok");
       out.align={st:st, val:"2×RSF−1×RSF = "+signed(a2,1)+" dB · 기준선 대비 "+signed(da,1)+" dB (경계 +"+sens.alignDW+"/+"+sens.alignDB+")",
         why: st==="ok" ? "2×RSF/1×RSF 비율이 기준선과 비슷 — 정상 범위" : "2×RSF가 기준선보다 상대적으로 커짐 — 축 정렬 불량 확인"};
@@ -1043,17 +1045,17 @@
     // 4) 볼트·베이스 풀림 — 2·3·4·5×RSF
     var hits=0, hStr=[];
     for(k=2;k<=5;k++){
-      var okk=live1 && (rr.prom[k]>=sens.prom) && isFinite(rr.peak[k]) && isFinite(rr.peak[1]);
+      var okk=live1 && (rr.prom[k]>=sens.prom) && isFinite(toNum(rr.peak[k])) && isFinite(toNum(rr.peak[1]));
       var d=okk ? (rr.peak[k]-rr.peak[1]) : NaN;
       if(okk && d>=-14) hits++;
       hStr.push(okk?fmt(d,0):"—");
     }
     rr.live1=live1; rr.live2=live2; rr.hits=hits;
     if(!live1) out.bolt={st:"ok", val:"1×RSF 성분 약함(현저도 "+fmt(rr.prom[1],1)+" dB) — 비교 보류", why:"1×RSF가 뚜렷한 피크가 아니어서 2~5×RSF 비율을 비교하지 않습니다."};
-    else if(useBase && isFinite(base.hits)){
-      var dh=hits-base.hits;
+    else if(useBase && isFinite(toNum(base.hits))){
+      var dh=hits-toNum(base.hits);
       st= dh>=sens.boltDB?"bad":(dh>=sens.boltDW?"warn":"ok");
-      out.bolt={st:st, val:"1×RSF 대비 2·3·4·5×: "+hStr.join("/")+" dB · −14dB↑ "+hits+"개 · 기준선 "+base.hits+"개",
+      out.bolt={st:st, val:"1×RSF 대비 2·3·4·5×: "+hStr.join("/")+" dB · −14dB↑ "+hits+"개 · 기준선 "+toNum(base.hits)+"개",
         why: st==="ok" ? "기준선과 비교해 여러 배수가 새로 함께 오르지 않음 — 정상 범위" : "1×RSF 대비 −14dB 안으로 들어온 배수가 기준선보다 늘어남 — 볼트·베이스 풀림 확인"};
     } else {
       st= hits>=sens.boltAbsB?"bad":(hits>=sens.boltAbsW?"warn":"ok");
@@ -1061,10 +1063,10 @@
         why: st==="ok" ? "여러 배수가 함께 오르지 않음 — 정상 범위" : (st==="bad" ? "2·3·4·5×RSF 중 "+hits+"개가 1× 대비 −14dB 이상 — 볼트·베이스 풀림 의심" : "2개 배수만 상승 — 체결부·마모 추가 확인 권장")};
     }
     // 5) 이웃 배수 (n−1)× · (n+1)× — 홀 막힘 vs 칼날·샤프트 미세 진동
-    var g76=rr.g76, g78=rr.g78, sym=rr.sym;
+    var g76=toNum(rr.g76), g78=toNum(rr.g78), sym=toNum(rr.sym);
     if(!isFinite(g76) || !isFinite(g78) || !isFinite(sym)) out.neigh={st:"na", val:"이웃 배수 측정 불가", why:"n±1 배수 행이 없습니다."};
     else {
-      var shrink=(useBase && isFinite(base.gap76)) ? (g76-base.gap76) : null;
+      var shrink=(useBase && isFinite(toNum(base.gap76))) ? (g76-toNum(base.gap76)) : null;
       var close=shrink!==null ? (shrink<=-sens.nbDB) : (g76<=sens.nbGapB);
       // 6×·8×가 둘 다 잡음 바닥보다 실제로 올라와 있을 때만 '대칭 상승'으로 본다(바닥끼리 비교 방지)
       var nbLive=(rr.snrNm>=0 && rr.snrNp>=0);
