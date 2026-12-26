@@ -104,6 +104,22 @@
   .charthead .clue b{font-weight:800}
   canvas#trend{display:block;width:100%;height:142px;background:#081026;border:1px solid var(--line);border-radius:9px}
   canvas#spec{display:block;width:100%;height:150px;background:#081026;border:1px solid var(--line);border-radius:9px}
+  canvas#spectrogram{display:block;width:100%;height:176px;background:#05070f;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:crosshair}
+  canvas#unitTrend{display:block;width:100%;height:176px;background:#081026;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:crosshair}
+  .specctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+  .seg button{border:none;border-radius:0;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:700;padding:6px 9px;min-height:32px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:#07304a;color:#7dd3fc}
+  .seg button + button{border-left:1px solid var(--line)}
+  .specctl .chip{min-height:32px;padding:5px 9px}
+  .specreadout{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+  .specreadout.wrap{white-space:normal;overflow:visible;text-overflow:clip}
+  .unitbox{border:1px solid #24365f;border-radius:10px;padding:8px;margin-bottom:8px;background:var(--bg2)}
+  .unitrow{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+  .unitrow .field{flex:1 1 150px}
+  .unitadd{display:flex;gap:6px;margin-top:6px}
+  .unitadd input{flex:1 1 auto}
+  .unitinfo{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:6px;font-family:var(--mono);overflow-wrap:anywhere}
 
   /* 면압 조절 가이드 */
   .guide{padding:9px 10px}
@@ -254,6 +270,8 @@
     .wrap{padding:16px 16px 34px}
     h1{font-size:22px}
     canvas#trend{height:190px}
+    canvas#spectrogram{height:250px}
+    canvas#unitTrend{height:230px}
     canvas#spec{height:260px}
     .kpis{grid-template-columns:repeat(4,1fr)}
     .extra{grid-template-columns:repeat(4,1fr)}
@@ -323,6 +341,8 @@
             <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 포화로 값이 왜곡됩니다. RMS −60dBFS 미만이 계속되면 신호가 약해 판정이 불안정합니다.</li>
             <li><b>SNR 표기 주의</b>: SNR을 “대역 신호 에너지 ÷ 대역 잡음 총량”으로 고쳤기 때문에(v2 이전은 잡음 1빈 기준) 같은 소리도 <b>예전보다 8~17dB 낮게</b> 나옵니다. 면압 과다 임계값(기본 15dB)은 현장 정상 상태에서 새 값이 얼마로 나오는지 본 뒤 “판정 기준”에서 다시 맞추세요. 값·기준선·이력은 이 기기에만 저장됩니다.</li>
             <li><b>🧠 종합 판단</b>: <b>7×−1×</b>(평균 / 0.5초 순간 최저) · <b>7×−6×</b>(간격이 넓으면 깨끗, 좁으면 일부 홀 막힘·4~5 kHz 공진 의심) · <b>6×−8×</b>(0에 가깝고 둘 다 높으면 칼날·샤프트 미세 진동, 6×만 크면 공진·막힘) · <b>3×−1×</b>(저차 배수 잡음) · <b>14×≤1× 비율</b>(고차 충격 고조파 소실 비율, 높을수록 과압 없음·가벼운 접촉)을 묶어 쉬운 한 줄 판단과 근거를 보여 줍니다. 기준선이 없을 때는 다른 기기·녹음 위치와의 절대 dB 비교 대신 <b>같은 기기 정상 기준선 저장 후 변화량(Δ dB)</b>으로 보세요. dB 숫자는 국제 규격이 아닌 상대 SNR 경험 기준입니다.</li>
+            <li><b>폭포수 스펙트로그램</b>: 가로=시간, 세로=주파수(아래 0Hz → 위)로, 색 밝기(Inferno)가 그 시각·주파수의 소리 세기(dBFS)입니다. 위쪽 시간 추이와 같은 시간축이라 7× 하락 순간을 수직으로 바로 비교할 수 있고, <b>전체 대역</b> ↔ <b>핵심 확대 (5×~8.5×)</b>로 Y3 면압 미세 조정 때 6×·7×·8× 변화를 크게 엿볼 수 있습니다. <b>BPF 가이드선</b>(1×·6×·7×·8×·14×)과 색 막대는 현재 설정 n·m을 따릅니다. 캔버스를 터치하면 그 지점의 시각·Hz·×BPF·dBFS를 읽고, <b>PNG 저장</b>으로 제목·범례·가이드선이 포함된 이미지를 남깁니다.</li>
+            <li><b>호기별 기준선·날짜 추이</b>: ‘판정 기준 · 정상 기준선’ 맨 위의 <b>호기 선택</b>에서 호기를 나누면 <b>호기마다 기준선이 따로</b> 저장되고, 호기를 바꾸면 Δ dB·종합 판단·주파수별 점검이 바로 다시 계산됩니다. 측정 이력에는 호기 이름이 함께 기록되고, <b>호기별 날짜 추이</b> 그래프가 7×−1×·7×−6×·3×−1×를 날짜 순으로 보여 줍니다(주의·위험 점선은 현재 설정).</li>
             <li><b>파일 분석</b>: 기본은 <b>1회 재생 후 자동 종료</b>입니다(끝나면 이력 저장·최종 판정 확정). “파일 반복 재생”을 체크하면 예전처럼 반복 재생하며, ■ 중지로 직접 끝낼 수 있습니다.</li>
             <li>마이크는 https/localhost에서만 허용될 수 있습니다. 오디오 파일 분석은 오프라인 파일에서도 동작합니다.</li>
           </ul>
@@ -398,6 +418,22 @@
         <span class="clue" id="trendClue">1× 점선 · 7× · 14× 실선 · 착지대 1×+5.0dB · 위험 ≤1×+4.0dB</span>
       </div>
       <canvas id="trend" aria-label="최근 60초 1×·7×·14×BPF 대역 레벨 실시간 추이 그래프"></canvas>
+    </div>
+    <div class="chartbox" id="spectrogramBox">
+      <div class="charthead">
+        <h2>폭포수 스펙트로그램 (시간 × 주파수)</h2>
+        <span class="clue" id="specClue">가로=시간 → · 세로=주파수 ↑ · 색 = dBFS</span>
+      </div>
+      <div class="specctl">
+        <div class="seg" role="group" aria-label="주파수 보기 범위">
+          <button type="button" id="btnSpecFull" class="on" aria-pressed="true">전체 대역</button>
+          <button type="button" id="btnSpecZoom" aria-pressed="false">핵심 확대 (5×~8.5×)</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="specGuides" checked> BPF 가이드선</label>
+        <button type="button" class="chip" id="btnSpecPng">PNG 저장</button>
+      </div>
+      <canvas id="spectrogram" aria-label="시간×주파수 폭포수 스펙트로그램 (가로 시간, 세로 주파수)"></canvas>
+      <div class="specreadout" id="specReadout">스펙트로그램을 터치하거나 마우스를 올리면 시각 · Hz · ×BPF · dBFS를 표시합니다.</div>
     </div>
     <div class="chartbox">
       <div class="charthead">
@@ -479,6 +515,20 @@
 
   <details class="panel" id="detJudge">
     <summary>판정 기준 · 정상 기준선</summary>
+    <div class="unitbox">
+      <div class="unitrow">
+        <label class="field"><span>호기 선택 — 호기마다 기준선·이력 분리</span>
+          <select id="unitSelect"></select></label>
+        <button type="button" class="chip" id="btnUnitAdd">＋ 호기 추가</button>
+        <button type="button" class="chip" id="btnUnitDel">삭제</button>
+      </div>
+      <div class="unitadd" id="unitAddRow" style="display:none">
+        <input type="text" id="unitNewName" placeholder="새 호기 이름 (예: 1호기·새 기계)" maxlength="30" autocomplete="off" aria-label="새 호기 이름">
+        <button type="button" class="chip" id="btnUnitAddOk">추가</button>
+        <button type="button" class="chip" id="btnUnitAddCancel">취소</button>
+      </div>
+      <div class="unitinfo" id="unitInfo"></div>
+    </div>
     <div class="grid settings">
       <label class="field"><span id="thrDangerLabel">면압 과다 임계값 — 7×BPF SNR (dB)</span>
         <input type="number" id="thrDanger" value="15" min="0" max="80" step="1" inputmode="decimal"></label>
@@ -494,7 +544,7 @@
           <option value="standard" selected>현장 표준 — 10초 중 60% 지속</option>
           <option value="relaxed">여유 — 15초 중 75% 지속</option>
         </select></label>
-      <label class="field"><span>호기 이름·메모 (기준선에 함께 저장)</span>
+      <label class="field"><span>메모 (선택한 호기의 기준선에 함께 저장)</span>
         <input type="text" id="lineMemo" placeholder="예: 1호기 20날·140홀" maxlength="40" autocomplete="off"></label>
     </div>
     <div class="note" style="margin-top:8px">※ <b>면압 과다 임계값</b>(기본 15 dB)은 정상 상태의 7× SNR보다 4~5 dB 높게 잡는 것이 좋습니다(정상 기준선 저장 시 그 SNR이 표시됨). 정상 운전에서 “면압 과다 판정 중”이 잦으면 이 값을 올리세요. <b>주의(착지대) 여유값</b>은 기본 5 dB이며 6~8 dB를 권장합니다. <b>위험선(조기 경보)</b>은 기본 4 dB이며 여기서 직접 조절합니다(주의 여유값보다 크게 넣으면 주의 여유값으로 맞춰 적용). <b>판정 민감도</b>는 아래 주의/의심 배지에만 적용되고, 1×+여유값·1×+위험선은 그대로입니다.</div>
@@ -505,6 +555,26 @@
     </div>
     <div class="baselineinfo" id="baselineInfo">기준선 없음 — 정상 상태에서 측정 중에 “정상 기준선 저장”을 누르면 그때의 평균 지배 배수 SNR·대역 레벨이 저장됩니다. 기준선이 없으면 마모·접촉 약화 판정은 비활성입니다.</div>
   </details>
+
+  <section class="panel" id="unitTrendBox" aria-label="호기별 날짜 추이">
+    <div class="charthead">
+      <h2>📈 호기별 날짜 추이</h2>
+      <span class="clue" id="unitTrendClue">측정 이력 기준</span>
+    </div>
+    <div class="specctl">
+      <label class="field" style="flex:1 1 150px;min-width:120px"><span>표시 호기</span>
+        <select id="unitTrendFilter"></select></label>
+    </div>
+    <canvas id="unitTrend" aria-label="호기별 측정 이력 추이 그래프 (7×−1×·7×−6×·3×−1×)"></canvas>
+    <div class="specreadout wrap" id="unitTrendReadout">측정을 마치면 이 호기의 기록이 날짜 순으로 쌓이고, 2건 이상이면 추이선이 그려집니다.</div>
+    <div class="legend">
+      <span><i style="background:#fbbf24"></i>7×−1× (dB)</span>
+      <span><i style="background:#34d399"></i>7×−6× (홀 막힘 간격)</span>
+      <span><i style="background:#38bdf8"></i>3×−1× (점선)</span>
+      <span><i style="background:rgba(251,191,36,.75)"></i>주의 여유 점선</span>
+      <span><i style="background:rgba(248,113,113,.8)"></i>위험선 점선</span>
+    </div>
+  </section>
 
   <details class="panel" id="detExport">
     <summary>측정 이력 · 내보내기</summary>
@@ -602,7 +672,12 @@
     thrDangerLabel:$("thrDangerLabel"), marginLabel:$("marginLabel"), riskLabel:$("riskLabel"), riskNote:$("riskNote"),
     baselineInfo:$("baselineInfo"), btnBaseline:$("btnBaseline"), btnBaselineClear:$("btnBaselineClear"),
     btnCsv:$("btnCsv"), btnOffline:$("btnOffline"), btnHistClear:$("btnHistClear"), histList:$("histList"),
-    tbody:$("tbody"), tableTitle:$("tableTitle"), tableFoot:$("tableFoot")
+    tbody:$("tbody"), tableTitle:$("tableTitle"), tableFoot:$("tableFoot"),
+    specCanvas:$("spectrogram"), specGuides:$("specGuides"), btnSpecFull:$("btnSpecFull"), btnSpecZoom:$("btnSpecZoom"),
+    btnSpecPng:$("btnSpecPng"), specReadout:$("specReadout"), specClue:$("specClue"),
+    unitSelect:$("unitSelect"), btnUnitAdd:$("btnUnitAdd"), btnUnitDel:$("btnUnitDel"), unitAddRow:$("unitAddRow"),
+    unitNewName:$("unitNewName"), btnUnitAddOk:$("btnUnitAddOk"), btnUnitAddCancel:$("btnUnitAddCancel"), unitInfo:$("unitInfo"),
+    unitTrend:$("unitTrend"), unitTrendFilter:$("unitTrendFilter"), unitTrendReadout:$("unitTrendReadout"), unitTrendClue:$("unitTrendClue")
   };
 
   var ctx=null, analyser=null, freqData=null, timeData=null, pow=null, source=null, stream=null, rafId=null;
@@ -661,6 +736,40 @@
   var SUMMARY_CLEAN_G76=12, SUMMARY_HIGH_R31=3, SUMMARY_QUIET_R31=-3;
   var SUMMARY_NOTE1="※ 다른 기기·녹음 위치 간 절대 dB 직접 비교 금지 — 같은 기기 정상 기준선 저장 후 변화량(Δ dB)으로 판단하세요";
   var SUMMARY_NOTE2="※ dB 숫자는 국제 규격이 아닌 상대 SNR 경험 기준";
+
+  /* ---------- 폭포수 스펙트로그램 (시간 × 주파수) ---------- */
+  var SPEC_ROWS=256, SPEC_MAX_COLS=900, SPEC_LIVE_MS=60000;
+  var SPEC_DB_LO=-95, SPEC_DB_HI=-25;   // 색 막대 범위(dBFS)
+  // Inferno 256단계 LUT (저에너지 검정/보라 → 중간 주황 → 고에너지 노랑/흰색)
+  var SPEC_LUT_HEX=
+    "00000401000501010601010802010a02020c02020e03021004031204031405041706041907051b08051d09061f0a07220b07240c08260d08290e092b10092d11" +
+    "0a30120a32140b34150b37160b39180c3c190c3e1b0c411c0c431e0c451f0c48210c4a230c4c240c4f260c51280b53290b552b0b572d0b592f0a5b310a5c320a" +
+    "5e340a5f3609613809623909633b09643d09653e0966400a67420a68440a68450a69470b6a490b6a4a0c6b4c0c6b4d0d6c4f0d6c510e6c520e6d540f6d550f6d" +
+    "57106e59106e5a116e5c126e5d126e5f136e61136e62146e64156e65156e67166e69166e6a176e6c186e6d186e6f196e71196e721a6e741a6e751b6e771c6d78" +
+    "1c6d7a1d6d7c1d6d7d1e6d7f1e6c801f6c82206c84206b85216b87216b88226a8a226a8c23698d23698f24699025689225689326679526679727669827669a28" +
+    "659b29649d29649f2a63a02a63a22b62a32c61a52c60a62d60a82e5fa92e5eab2f5ead305dae305cb0315bb1325ab3325ab43359b63458b73557b93556ba3655" +
+    "bc3754bd3853bf3952c03a51c13a50c33b4fc43c4ec63d4dc73e4cc83f4bca404acb4149cc4248ce4347cf4446d04545d24644d34743d44842d54a41d74b3fd8" +
+    "4c3ed94d3dda4e3cdb503bdd513ade5238df5337e05536e15635e25734e35933e45a31e55c30e65d2fe75e2ee8602de9612bea632aeb6429eb6628ec6726ed69" +
+    "25ee6a24ef6c23ef6e21f06f20f1711ff1731df2741cf3761bf37819f47918f57b17f57d15f67e14f68013f78212f78410f8850ff8870ef8890cf98b0bf98c0a" +
+    "f98e09fa9008fa9207fa9407fb9606fb9706fb9906fb9b06fb9d07fc9f07fca108fca309fca50afca60cfca80dfcaa0ffcac11fcae12fcb014fcb216fcb418fb" +
+    "b61afbb81dfbba1ffbbc21fbbe23fac026fac228fac42afac62df9c72ff9c932f9cb35f8cd37f8cf3af7d13df7d340f6d543f6d746f5d949f5db4cf4dd4ff4df" +
+    "53f4e156f3e35af3e55df2e661f2e865f2ea69f1ec6df1ed71f1ef75f1f179f2f27df2f482f3f586f3f68af4f88ef5f992f6fa96f8fb9af9fc9dfafda1fcffa4";
+  var specHist=[];            // [{t: 측정 경과 ms, d: Uint8Array(SPEC_ROWS) 0~255 양자화}] — 최근 60초 링버퍼 / 파일 전체
+  var specSpanHz=0, specRowHz=0, specColMs=100, specDurMs=0, specLastElapsed=0;
+  var specView="full";        // "full" | "zoom"
+  var specGuidesOn=true;
+  var specCursor=null;        // {t: ms, f: Hz}
+  var specLut8arr=null;
+  var specCum=null, specCumN=0;
+  var specBufCv=null, specBufCtx=null, specBufImg=null, specBufW=0, specBufH=0;
+  var specLastDraw=0, specPtrLast=0, specDrawRaf=0;
+  var fileDurMs=0;
+
+  /* ---------- 호기별 기준선·날짜 추이 ---------- */
+  var UNIT_KEY="pfa2_units", UNIT_ACTIVE_KEY="pfa2_active_unit";
+  var units=[], activeUnitId=null;
+  var unitTrendPts=[], unitTrendGeom=null, unitTrendCursor=-1, utPtrLast=0;
+  var unitDelArmAt=0, unitDelTimer=0;
 
   /* ---------- 저장/복원 ---------- */
   function storeGet(k){ try{ var v=window.localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
@@ -756,6 +865,8 @@
     els.refNeighTag.textContent=(n-1)+"×·"+(n+1)+"× 이웃";
     els.trendClue.innerHTML="<b style=\"color:#7dd3fc\">1×</b> 점선 · <b style=\"color:#fbbf24\">"+n+"×</b> · <b style=\"color:#f87171\">"+m+"×</b> 실선 · 착지대 1×+"+fmt(th.margin,1)+"dB · 위험 ≤1×+"+fmt(riskDb(th),1)+"dB";
     els.legendHot.textContent="세로선: BPF 하모닉 · 점선: RSF/측대역 · 강조: 1×/"+n+"×/"+m+"×BPF";
+    if(els.btnSpecZoom) els.btnSpecZoom.textContent=(n>=2?("핵심 확대 ("+(n-2)+"×~"+(n+1.5)+"×)"):"핵심 확대");
+    if(els.specClue) els.specClue.textContent="가로=시간 → · 세로=주파수 ↑ · 색 = dBFS";
     els.tableTitle.textContent="성분별 SNR 표 (BPF 1×~"+s.maxMult+"× 순위)";
     els.g147v.setAttribute("aria-label", m+"× − "+n+"× 차이");
     els.sumK71.textContent=n+"× − 1× (평균 / 순간 최저)";
@@ -768,7 +879,8 @@
   function renderDerived(keepTable){
     var s=settings();
     renderLabels(s);
-    els.hint.textContent=fmt(s.rpm,0)+"rpm · 1× "+fmt(s.bpf,1)+"Hz · "+s.n+"× "+fmt(s.bpf*s.n,1)+"Hz · "+s.m+"× "+fmt(s.bpf*s.m,1)+"Hz";
+    var au=activeUnit();
+    els.hint.textContent=(au?("호기 "+au.name+" · "):"")+fmt(s.rpm,0)+"rpm · 1× "+fmt(s.bpf,1)+"Hz · "+s.n+"× "+fmt(s.bpf*s.n,1)+"Hz · "+s.m+"× "+fmt(s.bpf*s.m,1)+"Hz";
     els.derived.innerHTML="RSF <b>"+fmt(s.rsf,2)+" Hz</b> · BPF <b>"+fmt(s.bpf,1)+" Hz</b> · 지배 배수 n = 홀 "+s.holes+" ÷ 블레이드 "+s.blades+" = <b>"+fmt(s.ratio,2)+
       "</b> → 판정 <b>"+s.n+"×/"+s.m+"×</b> · "+s.n+"×BPF <b>"+fmt(s.bpf*s.n,1)+" Hz</b> · "+s.m+"×BPF <b>"+fmt(s.bpf*s.m,1)+
       " Hz</b> · 표시 상한 <b>"+fmt(s.maxF,0)+" Hz</b>";
@@ -782,6 +894,7 @@
     if(!running){
       if(!keepTable || !lastFrame) initTable();
       drawSpectrum(lastFrame?{}:null, s, null); drawTrend(0);
+      drawSpecgram(true); drawUnitTrend();
       // 직전 측정 결과(또는 복원된 화면)가 있으면 점검 행을 지우지 않는다.
       if(!lastFrame){
         refRow("frCav","idle","측정 대기","300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).");
@@ -1654,6 +1767,12 @@
         refs:["frCav","frSide","frAlign","frBolt","frNeigh"].map(function(k){ return [snapEl($(k+"B")), snapEl($(k+"V")), snapEl($(k+"W"))]; }),
         refSum:snapEl(els.refSumBadge), tbody:els.tbody.innerHTML
       };
+      var sp=null;
+      if(specHist.length && specRowHz>0){
+        var tot=specHist.length*SPEC_ROWS, sb=new Uint8Array(tot), sts=new Array(specHist.length);
+        for(i=0;i<specHist.length;i++){ sb.set(specHist[i].d, i*SPEC_ROWS); sts[i]=Math.round(specHist[i].t); }
+        sp={rows:SPEC_ROWS, span:Math.round(specSpanHz), rowHz:specRowHz, colMs:specColMs, dur:Math.round(specDurMs), last:Math.round(specLastElapsed), t:sts, b:b64encode(sb)};
+      }
       storeSet(SESSION_KEY,{
         v:1, ts:Date.now(),
         srcLabel: mode==="file" ? ("파일 · "+(fileName||"—")) : "마이크",
@@ -1661,6 +1780,7 @@
         elapsed: mmss(elapsedBefore + (running? now-startAt : 0)),
         trend: trendBuf.map(function(p){ return [Math.round(p.t-lastT), Math.round(p.l1*10)/10, Math.round(p.l7*10)/10, Math.round(p.l14*10)/10]; }),
         freq: fq, binHz: specBinHz, rate: specRate,
+        spec: sp,
         eff: lastEff, frame: lastFrame, acc: acc, ui: ui
       });
       lastSessionSaveAt=now;
@@ -1686,6 +1806,17 @@
       for(i=0;i<d.freq.length;i++) freqData[i]=d.freq[i];
     }
     specBinHz=d.binHz||0; specRate=d.rate||0;
+    if(d.spec && d.spec.b && Array.isArray(d.spec.t)){
+      try{
+        var sbytes=b64decode(d.spec.b), sts2=d.spec.t, srows=d.spec.rows||SPEC_ROWS;
+        if(srows===SPEC_ROWS && sbytes.length===sts2.length*SPEC_ROWS && sts2.length){
+          specHist=[];
+          for(i=0;i<sts2.length;i++) specHist.push({t:sts2[i], d:sbytes.subarray(i*SPEC_ROWS, (i+1)*SPEC_ROWS)});
+          specSpanHz=d.spec.span||12000; specRowHz=d.spec.rowHz||(specSpanHz/(SPEC_ROWS-1));
+          specColMs=d.spec.colMs||100; specDurMs=d.spec.dur||0; specLastElapsed=d.spec.last||0;
+        }
+      }catch(e){}
+    }
     lastEff=d.eff||null; lastFrame=d.frame; acc=d.acc; elapsedBefore=0;
     var u=d.ui||{};
     if(u.verdict && typeof u.verdict.c==="string") els.verdict.className=u.verdict.c;
@@ -1710,7 +1841,7 @@
     if(typeof u.tbody==="string") els.tbody.innerHTML=u.tbody;
     els.status.className="status";
     els.status.innerHTML='<span class="dot"></span>⏸ 직전 측정 유지 중 ('+new Date(d.ts).toLocaleTimeString("ko-KR")+(d.elapsed?" · "+d.elapsed:"")+' · '+(d.srcLabel||"")+') — ‘측정 시작’을 누르면 새로 시작합니다';
-    drawTrend(0); drawSpectrum({}, settings(), null);
+    drawTrend(0); drawSpectrum({}, settings(), null); drawSpecgram(true);
     return true;
   }
 
@@ -1874,6 +2005,566 @@
       g.fillText(fmt(last[it[0]],0), padL+plotW+3, vy+3);
     });
   }
+  /* ---------- 폭포수 스펙트로그램 (시간 × 주파수) ---------- */
+  function specLut8(){
+    if(specLut8arr) return specLut8arr;
+    var a=new Uint8Array(256*4);
+    for(var i=0;i<256;i++){
+      a[i*4]=parseInt(SPEC_LUT_HEX.substr(i*6,2),16);
+      a[i*4+1]=parseInt(SPEC_LUT_HEX.substr(i*6+2,2),16);
+      a[i*4+2]=parseInt(SPEC_LUT_HEX.substr(i*6+4,2),16);
+      a[i*4+3]=255;
+    }
+    specLut8arr=a; return a;
+  }
+  function b64encode(bytes){
+    var out="", chunk=0x8000;
+    for(var i=0;i<bytes.length;i+=chunk) out+=String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i+chunk)));
+    return btoa(out);
+  }
+  function b64decode(str){
+    var bin=atob(str), n=bin.length, out=new Uint8Array(n);
+    for(var i=0;i<n;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  function specInit(m){
+    var s=settings();
+    specHist=[]; specCursor=null; specLastElapsed=0; specLastDraw=0;
+    var nyq=ctx?ctx.sampleRate/2:24000;
+    specSpanHz=Math.min(nyq, Math.max(12000, s.maxF));
+    specRowHz=specSpanHz/(SPEC_ROWS-1);
+    specDurMs=(m==="file" && fileDurMs>0)?fileDurMs:0;
+    specColMs=(m==="file" && fileDurMs>0)?Math.max(100, fileDurMs/SPEC_MAX_COLS):100;
+    specCum=null; specCumN=0;
+    specUpdateReadout(null);
+  }
+  // 현재 프레임의 파워 스펙트럼을 SPEC_ROWS행(0~255 양자화) 열로 잽어 히스토리에 붙인다(약 100ms 간격).
+  function specPushColumn(nowMs){
+    if(!running || !pow || !(specBinHz>0) || !(specRowHz>0)) return;
+    var el=elapsedBefore+(nowMs-startAt);
+    var last=specHist.length?specHist[specHist.length-1]:null;
+    if(last && el-last.t < specColMs-2) return;
+    var N=pow.length, i, cum;
+    if(!specCum || specCumN!==N){ specCum=new Float64Array(N+1); specCumN=N; }
+    cum=specCum; cum[0]=0;
+    for(i=0;i<N;i++) cum[i+1]=cum[i]+pow[i];
+    var binHz=specBinHz, rowHz=specRowHz, d=new Uint8Array(SPEC_ROWS);
+    var lo=SPEC_DB_LO, scale=255/(SPEC_DB_HI-SPEC_DB_LO);
+    for(var j=0;j<SPEC_ROWS;j++){
+      var b0=Math.floor((j*rowHz)/binHz), b1=Math.floor(((j+1)*rowHz)/binHz);
+      if(b1<=b0) b1=b0+1;
+      if(b0>=N){ d[j]=0; continue; }
+      if(b1>N) b1=N;
+      var p=(cum[b1]-cum[b0])/(b1-b0);
+      var db=p>0?10*Math.log10(p):lo;
+      var v=Math.round((db-lo)*scale);
+      d[j]=v<0?0:(v>255?255:v);
+    }
+    specHist.push({t:el, d:d});
+    specLastElapsed=el;
+    if(mode!=="file"){
+      var cut=el-SPEC_LIVE_MS-400;
+      while(specHist.length && specHist[0].t<cut) specHist.shift();
+    } else {
+      while(specHist.length>SPEC_MAX_COLS+3) specHist.shift();
+    }
+  }
+  function specWindow(){
+    if(mode==="file" && specDurMs>0) return {t0:0, t1:specDurMs, file:true};
+    var tEnd=running ? (elapsedBefore+(performance.now()-startAt)) : (specLastElapsed||elapsedBefore||0);
+    if(tEnd<1) tEnd=SPEC_LIVE_MS;
+    return {t0:tEnd-SPEC_LIVE_MS, t1:tEnd, file:false};
+  }
+  function specFreqRange(s){
+    s=s||settings();
+    if(specView==="zoom" && s.n>=2){
+      var zlo=(s.n-2)*s.bpf, zhi=(s.n+1.5)*s.bpf;
+      if(zhi>zlo) return {lo:zlo, hi:zhi, zoom:true};
+    }
+    var hi=(specSpanHz>0)?Math.min(s.maxF, specSpanHz):s.maxF;
+    return {lo:0, hi:Math.max(100,hi), zoom:false};
+  }
+  function specGuideList(s, eff){
+    var bpf=(eff&&eff.locked&&isFinite(eff.bpf))?eff.bpf:s.bpf, n=s.n, m=s.m;
+    var cand=[{mult:1,c:"#7dd3fc"},{mult:n-1,c:"#c4b5fd"},{mult:n,c:"#fbbf24"},{mult:n+1,c:"#c4b5fd"},{mult:m,c:"#f87171"}];
+    var out=[], seen={};
+    cand.forEach(function(g){
+      if(g.mult<=0 || seen[g.mult]) return; seen[g.mult]=1;
+      out.push({mult:g.mult, f:g.mult*bpf, color:g.c, label:g.mult+"×"});
+    });
+    return out;
+  }
+  function specHzLabel(f){
+    if(f>=1000){ var k=f/1000, r=Math.round(k*10)/10; return (Math.abs(r-Math.round(r))<1e-9)?(Math.round(r)+"k"):(r+"k"); }
+    return fmt(f,0);
+  }
+  function specTimeLabel(t, tw){
+    if(tw.file) return fmt(t/1000, (tw.t1/1000)>=20?0:1)+"초";
+    var rel=t-tw.t1;
+    if(rel<=-59990) return "-60초";
+    if(Math.abs(rel)<500) return "지금";
+    return "-"+fmt(-rel/1000,0)+"초";
+  }
+  function specLayout(W,H){
+    var small=W<430;
+    var padL=small?30:36, padR=small?36:42, padT=6, padB=small?15:17;
+    return {padL:padL,padR:padR,padT:padT,padB:padB,x0:padL,y0:padT,pw:W-padL-padR,ph:H-padT-padB};
+  }
+  function specRrect(g,x,y,w,h,r){
+    if(r>w/2) r=w/2; if(r>h/2) r=h/2;
+    g.beginPath();
+    g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+    g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+    g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+  }
+  // 열 버퍼(specHist)를 픽셀 그리드로 리샘플링해 오프스크린 캔버스(ImageData)에 채운다.
+  function specMakeHeat(iw, ih, tw, fr, rowHz){
+    if(!specBufCv) specBufCv=document.createElement("canvas");
+    if(specBufW!==iw || specBufH!==ih || !specBufImg){
+      specBufCv.width=iw; specBufCv.height=ih;
+      specBufCtx=specBufCv.getContext("2d");
+      specBufImg=specBufCtx.createImageData(iw, ih);
+      specBufW=iw; specBufH=ih;
+    }
+    var img=specBufImg, data=img.data, lut=specLut8();
+    data.fill(0);
+    var cols=specHist, nc=cols.length;
+    if(!nc) return;
+    var yj0=new Int16Array(ih), yj1=new Int16Array(ih), yfr=new Float32Array(ih), ydark=new Uint8Array(ih), y;
+    for(y=0;y<ih;y++){
+      var f=fr.lo+(1-(y+0.5)/ih)*(fr.hi-fr.lo);
+      if(f>specSpanHz+1e-6 || f<0){ ydark[y]=1; continue; }
+      var r=f/rowHz, j0=Math.floor(r);
+      if(j0<0) j0=0; if(j0>SPEC_ROWS-1) j0=SPEC_ROWS-1;
+      yj0[y]=j0; yj1[y]=(j0+1>SPEC_ROWS-1)?j0:(j0+1); yfr[y]=Math.max(0, Math.min(1, r-j0));
+    }
+    var first=cols[0].t, lastT=cols[nc-1].t;
+    var halfStep=Math.max(specColMs, (tw.t1-tw.t0)/Math.max(1,nc))*0.75;
+    var ci=0, x, t, col, d, k, p;
+    for(x=0;x<iw;x++){
+      t=tw.t0+(x+0.5)/iw*(tw.t1-tw.t0);
+      if(t<first-halfStep || t>lastT+halfStep) continue;
+      while(ci<nc-1 && Math.abs(cols[ci+1].t-t)<=Math.abs(cols[ci].t-t)) ci++;
+      col=cols[ci];
+      if(t<col.t-halfStep || t>col.t+halfStep) continue;
+      d=col.d;
+      for(y=0;y<ih;y++){
+        var v;
+        if(ydark[y]) v=0;
+        else { var a0=d[yj0[y]], a1=d[yj1[y]]; v=Math.round(a0+(a1-a0)*yfr[y]); }
+        k=v*4; p=(y*iw+x)*4;
+        data[p]=lut[k]; data[p+1]=lut[k+1]; data[p+2]=lut[k+2]; data[p+3]=255;
+      }
+    }
+    specBufCtx.putImageData(img, 0, 0);
+  }
+  function specPaint(g, L, W, H, opt){
+    opt=opt||{};
+    var k=opt.k||1;
+    var s=settings();
+    var gx0=L.x0, gy0=L.y0, pw=L.pw, ph=L.ph;
+    var tw=opt.tw||specWindow();
+    var fr=opt.fr||specFreqRange(s);
+    g.fillStyle="#05070f"; g.fillRect(gx0, gy0, pw, ph);
+    var hasData=specHist.length>0 && specRowHz>0;
+    if(hasData){
+      var iw=Math.max(1, Math.round(pw)), ih=Math.max(1, Math.round(ph));
+      specMakeHeat(iw, ih, tw, fr, specRowHz);
+      g.imageSmoothingEnabled=true;
+      g.drawImage(specBufCv, gx0, gy0, pw, ph);
+    } else {
+      g.fillStyle="#6f81ad"; g.font=(11*k)+"px sans-serif"; g.textAlign="center";
+      g.fillText("측정을 시작하거나 파일을 분석하면 시간×주파수 폭포수가 그려집니다", gx0+pw/2, gy0+ph/2);
+    }
+    // 세로축: 주파수 눈금 (아래 0 Hz → 위)
+    var span=fr.hi-fr.lo;
+    var fStep=span>9000?2000:(span>5000?1000:(span>2000?500:250));
+    g.font=(9*k)+"px ui-monospace,monospace"; g.lineWidth=1;
+    for(var f=Math.ceil(fr.lo/fStep)*fStep; f<=fr.hi+0.01; f+=fStep){
+      var yy=gy0+ph*(1-(f-fr.lo)/span);
+      g.strokeStyle="rgba(160,175,210,0.16)";
+      g.beginPath(); g.moveTo(gx0, yy); g.lineTo(gx0+pw, yy); g.stroke();
+      g.fillStyle="#8ea0c9"; g.textAlign="right";
+      g.fillText(specHzLabel(f), gx0-4*k, yy+3*k);
+    }
+    // 가로축: 시간 눈금 3개 (왼 → 오른)
+    var tmid=(tw.t0+tw.t1)/2;
+    [[tw.t0,"left"],[tmid,"center"],[tw.t1,"right"]].forEach(function(tk){
+      var xx=gx0+pw*(tk[0]-tw.t0)/(tw.t1-tw.t0);
+      g.strokeStyle="rgba(160,175,210,0.14)";
+      g.beginPath(); g.moveTo(xx, gy0); g.lineTo(xx, gy0+ph); g.stroke();
+      g.fillStyle="#8ea0c9"; g.textAlign=tk[1];
+      g.fillText(specTimeLabel(tk[0], tw), xx, gy0+ph+11*k);
+    });
+    // BPF 가이드선 — 현재 n·m 기준 1×, (n-1)×, n×, (n+1)×, m×
+    if(opt.guides!==false && specGuidesOn){
+      var eff=opt.eff||lastEff;
+      var gl=specGuideList(s, eff).filter(function(gd){ return gd.f>=fr.lo && gd.f<=fr.hi; });
+      gl.forEach(function(gd){
+        var yy=gy0+ph*(1-(gd.f-fr.lo)/span);
+        g.strokeStyle=gd.color; g.globalAlpha=0.8; g.lineWidth=Math.max(1, k);
+        g.setLineDash([4*k, 3*k]);
+        g.beginPath(); g.moveTo(gx0, yy); g.lineTo(gx0+pw, yy); g.stroke();
+        g.setLineDash([]); g.globalAlpha=1;
+      });
+      // 라벨: 오른쪽 안쪽에 작은 배지, 겹치면 세로로 밀어 배치
+      var sorted=gl.slice().sort(function(a,b){ return b.f-a.f; });
+      var lastY=gy0-100, botLim=gy0+ph-5*k;
+      g.font="bold "+(10*k)+"px ui-monospace,monospace";
+      sorted.forEach(function(gd){
+        var yy=gy0+ph*(1-(gd.f-fr.lo)/span);
+        var txt=gd.label+(fr.zoom?(" "+specHzLabel(gd.f)):"");
+        var tw2=g.measureText(txt).width, ph2=13*k;
+        var ly=Math.max(yy, lastY+ph2+2*k);
+        if(ly>botLim-ph2/2) ly=yy;
+        lastY=ly;
+        var lx=gx0+pw-tw2-8*k;
+        g.fillStyle="rgba(5,7,15,0.74)";
+        specRrect(g, lx-2*k, ly-ph2/2, tw2+6*k, ph2, 3*k); g.fill();
+        g.fillStyle=gd.color; g.textAlign="left";
+        g.fillText(txt, lx+1*k, ly+3.5*k);
+      });
+    }
+    // 십자선 (읽기)
+    if(opt.cursor && specCursor){
+      var ct=specCursor.t, cf=specCursor.f;
+      if(ct>=tw.t0 && ct<=tw.t1 && cf>=fr.lo && cf<=fr.hi){
+        var cx=gx0+pw*(ct-tw.t0)/(tw.t1-tw.t0);
+        var cy=gy0+ph*(1-(cf-fr.lo)/span);
+        g.strokeStyle="rgba(255,255,255,0.7)"; g.lineWidth=1; g.setLineDash([]);
+        g.beginPath(); g.moveTo(cx, gy0); g.lineTo(cx, gy0+ph); g.stroke();
+        g.beginPath(); g.moveTo(gx0, cy); g.lineTo(gx0+pw, cy); g.stroke();
+        g.beginPath(); g.arc(cx, cy, 4*k, 0, Math.PI*2); g.strokeStyle="#ffffff"; g.lineWidth=Math.max(1, 1.4*k); g.stroke();
+      }
+    }
+    g.strokeStyle="rgba(111,129,173,0.4)"; g.lineWidth=1; g.strokeRect(gx0+0.5, gy0+0.5, pw-1, ph-1);
+    // 색 막대 (dB 범례, 위 = 고에너지)
+    var barW=Math.max(5, Math.round((W<430?6:8)*k));
+    var barX=W-L.padR+6*k, barY=gy0, barH=ph;
+    var lut=specLut8();
+    for(var bi=0; bi<barH; bi++){
+      var tt=1-(bi+0.5)/barH, idx=Math.round(tt*255), kk=idx*4;
+      g.fillStyle="rgb("+lut[kk]+","+lut[kk+1]+","+lut[kk+2]+")";
+      g.fillRect(barX, barY+bi, barW, 1);
+    }
+    g.strokeStyle="rgba(111,129,173,0.5)"; g.strokeRect(barX+0.5, barY+0.5, barW-1, barH-1);
+    g.fillStyle="#8ea0c9"; g.font=(8.5*k)+"px ui-monospace,monospace"; g.textAlign="left";
+    var lx2=barX+barW+3*k;
+    g.fillText(fmt(SPEC_DB_HI,0), lx2, barY+7*k);
+    g.fillText(fmt((SPEC_DB_HI+SPEC_DB_LO)/2,0), lx2, barY+barH/2+3*k);
+    g.fillText(fmt(SPEC_DB_LO,0), lx2, barY+barH-1);
+  }
+  function drawSpecgram(force){
+    var cv=els.specCanvas; if(!cv) return;
+    var now=performance.now();
+    if(!force && now-specLastDraw<110) return;
+    specLastDraw=now;
+    var W=cv.clientWidth, H=cv.clientHeight;
+    if(!W||!H) return;
+    var dpr=window.devicePixelRatio||1;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    var L=specLayout(W,H);
+    if(L.pw<24||L.ph<24) return;
+    specPaint(g, L, W, H, {k:1, cursor:true});
+  }
+  function specUpdateReadout(pk){
+    if(!els.specReadout) return;
+    if(!pk){ els.specReadout.textContent="스펙트로그램을 터치하거나 마우스를 올리면 시각 · Hz · ×BPF · dBFS를 표시합니다."; return; }
+    var s=settings();
+    var mult=s.bpf>0?(pk.f/s.bpf):0;
+    var txt="시각 "+fmt(pk.t/1000,1)+"초 · "+fmt(pk.f,0)+" Hz · "+fmt(mult,2)+"×BPF";
+    if(pk.db===null || !isFinite(pk.db)) txt+=" · — (이 지점 기록 없음)";
+    else txt+=" · "+fmt(pk.db,1)+" dBFS";
+    els.specReadout.textContent=txt;
+  }
+  function specPickAt(x,y){
+    var cv=els.specCanvas, W=cv.clientWidth, H=cv.clientHeight, L=specLayout(W,H);
+    if(x<L.x0||x>L.x0+L.pw||y<L.y0||y>L.y0+L.ph) return null;
+    var tw=specWindow(), fr=specFreqRange(settings());
+    var t=tw.t0+(x-L.x0)/L.pw*(tw.t1-tw.t0);
+    var f=fr.lo+(1-(y-L.y0)/L.ph)*(fr.hi-fr.lo); if(f<0) f=0;
+    var db=null;
+    if(specHist.length && specRowHz>0){
+      var nc=specHist.length, lo=0, hi=nc-1, mid;
+      while(lo<hi){ mid=(lo+hi)>>1; if(specHist[mid].t<t) lo=mid+1; else hi=mid; }
+      var ci=lo, best=Math.abs(specHist[lo].t-t);
+      if(lo>0 && Math.abs(specHist[lo-1].t-t)<best){ ci=lo-1; best=Math.abs(specHist[lo-1].t-t); }
+      var half=Math.max(specColMs, (tw.t1-tw.t0)/Math.max(1,nc))*0.75;
+      if(best<=half && f<=specSpanHz+1){
+        var rr=f/specRowHz, j0=Math.floor(rr); if(j0<0) j0=0; if(j0>SPEC_ROWS-1) j0=SPEC_ROWS-1;
+        var j1=Math.min(SPEC_ROWS-1, j0+1);
+        var dc=specHist[ci].d, v=dc[j0]+(dc[j1]-dc[j0])*Math.max(0,Math.min(1,rr-j0));
+        db=SPEC_DB_LO+(v/255)*(SPEC_DB_HI-SPEC_DB_LO);
+      }
+    }
+    return {t:t, f:f, db:db};
+  }
+  function specPointer(ev){
+    var cv=els.specCanvas, r=cv.getBoundingClientRect();
+    var pk=specPickAt(ev.clientX-r.left, ev.clientY-r.top);
+    if(!pk){ specCursor=null; specUpdateReadout(null); }
+    else { specCursor={t:pk.t, f:pk.f}; specUpdateReadout(pk); }
+    var now=performance.now();
+    if(now-specPtrLast>33){ specPtrLast=now; drawSpecgram(true); }
+  }
+  function syncSpecButtons(){
+    if(els.btnSpecFull){ els.btnSpecFull.className=(specView==="full")?"on":""; els.btnSpecFull.setAttribute("aria-pressed", String(specView==="full")); }
+    if(els.btnSpecZoom){ els.btnSpecZoom.className=(specView==="zoom")?"on":""; els.btnSpecZoom.setAttribute("aria-pressed", String(specView==="zoom")); }
+    if(els.specGuides) els.specGuides.checked=!!specGuidesOn;
+  }
+  function saveSpecPrefs(){ storeSet("pfa2_spec", {view:specView, guides:specGuidesOn}); }
+  function setSpecView(v){
+    specView=(v==="zoom")?"zoom":"full";
+    saveSpecPrefs(); syncSpecButtons();
+    specCursor=null; specUpdateReadout(null);
+    drawSpecgram(true);
+  }
+  function specStamp(){
+    var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
+    return ""+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes());
+  }
+  function specSavePng(){
+    if(!specHist.length || !(specRowHz>0)){
+      setStatus("저장할 스펙트로그램이 없습니다. 먼저 측정하거나 파일을 분석하세요.", running);
+      return;
+    }
+    var s=settings(), tw=specWindow(), fr=specFreqRange(s);
+    var W=1400, H=720, k=1.2;
+    var cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    var g=cv.getContext("2d");
+    g.fillStyle="#0a1128"; g.fillRect(0,0,W,H);
+    g.fillStyle="#121f42"; g.strokeStyle="#26386b"; g.lineWidth=2;
+    specRrect(g, 14, 14, W-28, H-28, 16); g.fill(); g.stroke();
+    g.fillStyle="#e8edfb"; g.font="bold 26px sans-serif"; g.textAlign="left";
+    g.fillText("펠릿타이저 주파수 분석기 — 폭포수 스펙트로그램", 40, 60);
+    var viewTxt=fr.zoom?("핵심 확대 "+fmt(fr.lo,0)+"–"+fmt(fr.hi,0)+" Hz"):("전체 대역 0–"+fmt(fr.hi,0)+" Hz");
+    var src=(mode==="file" && fileName)?("파일 "+fileName):"마이크 실시간";
+    var au=activeUnit();
+    g.fillStyle="#9fb0d8"; g.font="15px ui-monospace,monospace";
+    g.fillText(new Date().toLocaleString("ko-KR")+" · "+src+(au?(" · 호기 "+au.name):"")+" · "+s.n+"×/"+s.m+"×BPF (1× "+fmt(s.bpf,1)+" Hz) · "+viewTxt, 40, 88);
+    var L={padL:88, padR:98, padT:106, padB:56};
+    L.x0=L.padL; L.y0=L.padT; L.pw=W-L.padL-L.padR; L.ph=H-L.padT-L.padB;
+    specPaint(g, L, W, H, {k:k, cursor:false, tw:tw, fr:fr});
+    g.fillStyle="#6f81ad"; g.font="13px ui-monospace,monospace"; g.textAlign="left";
+    g.fillText("밝기 = FFT 빈 대역 파워 평균 ("+fmt(SPEC_DB_LO,0)+" ~ "+fmt(SPEC_DB_HI,0)+" dBFS) · 가이드 점선 = 1×·"+(s.n-1)+"×·"+s.n+"×·"+(s.n+1)+"×·"+s.m+"×BPF · dB는 상대 비교용", 40, H-26);
+    cv.toBlob(function(blob){
+      if(!blob){ setStatus("PNG 저장에 실패했습니다.", running); return; }
+      download(blob, "pelletizer-spectrogram-"+specStamp()+".png");
+      setStatus("스펙트로그램 PNG를 저장했습니다 (pelletizer-spectrogram-"+specStamp()+".png).", running);
+    }, "image/png");
+  }
+
+  /* ---------- 호기별 기준선 관리 ---------- */
+  function validBaseline(b){
+    if(!b) return null;
+    if(!(isFinite(b.bandN)&&isFinite(b.band2N)&&isFinite(b.n))) return null;
+    return b;
+  }
+  function activeUnit(){
+    for(var i=0;i<units.length;i++) if(units[i].id===activeUnitId) return units[i];
+    return null;
+  }
+  function saveUnits(){ storeSet(UNIT_KEY, units); storeSet(UNIT_ACTIVE_KEY, activeUnitId); }
+  function loadUnits(){
+    var u=storeGet(UNIT_KEY), i;
+    units=[];
+    if(Array.isArray(u)){
+      for(i=0;i<u.length;i++){ if(u[i]&&u[i].id&&u[i].name) units.push({id:String(u[i].id), name:String(u[i].name), baseline:validBaseline(u[i].baseline), ts:u[i].ts||Date.now()}); }
+    }
+    activeUnitId=storeGet(UNIT_ACTIVE_KEY);
+    if(!units.length){
+      // 기존 단일 기준선(pfa2_baseline)이나 호기 메모(pfa2_line_memo)가 있으면 첫 호기로 자동 이전한다.
+      var legacy=validBaseline(storeGet("pfa2_baseline"));
+      var memoV=storeGet("pfa2_line_memo");
+      var nm=(typeof memoV==="string"&&memoV.trim())||(legacy&&legacy.memo?String(legacy.memo).trim():"")||"기본 호기";
+      if(legacy || (typeof memoV==="string"&&memoV.trim())){
+        units=[{id:"default", name:nm.slice(0,30), baseline:legacy, ts:Date.now()}];
+        activeUnitId="default"; saveUnits();
+      }
+    }
+    if(units.length && !units.some(function(x){ return x.id===activeUnitId; })) activeUnitId=units[0].id;
+    if(!units.length) activeUnitId=null;
+    baseline=activeUnit()?validBaseline(activeUnit().baseline):null;
+  }
+  function ensureActiveUnit(){
+    var u=activeUnit(); if(u) return u;
+    u={id:"u"+Date.now().toString(36), name:units.length?("호기 "+(units.length+1)):"기본 호기", baseline:null, ts:Date.now()};
+    units.push(u); activeUnitId=u.id; saveUnits();
+    return u;
+  }
+  function renderUnitUI(){
+    if(!els.unitSelect) return;
+    var html="", i;
+    for(i=0;i<units.length;i++) html+='<option value="'+escHtml(units[i].id)+'">'+escHtml(units[i].name)+(units[i].baseline?"":" · 기준선 없음")+'</option>';
+    if(!units.length) html='<option value="">— 호기 없음 —</option>';
+    els.unitSelect.innerHTML=html;
+    if(activeUnitId) els.unitSelect.value=activeUnitId;
+    els.btnUnitDel.disabled=!units.length;
+    var u=activeUnit();
+    els.unitInfo.textContent = u ? ("현재 호기: "+u.name+" — "+(u.baseline?"기준선 저장됨":"기준선 없음")+" · 저장 호기 "+units.length+"개 (호기마다 기준선·이력 분리)")
+      : "아직 호기가 없습니다. ‘＋ 호기 추가’로 호기를 만들면 호기마다 기준선과 이력이 따로 쌓입니다 — 그냥 측정하고 기준선을 저장하면 ‘기본 호기’가 자동으로 생깁니다.";
+    if(els.unitTrendFilter){
+      var cur=els.unitTrendFilter.value||"";
+      var th='<option value="all">전체 호기</option>';
+      for(i=0;i<units.length;i++) th+='<option value="'+escHtml(units[i].id)+'">'+escHtml(units[i].name)+'</option>';
+      els.unitTrendFilter.innerHTML=th;
+      if(cur==="all") els.unitTrendFilter.value="all";
+      else if(cur && units.some(function(x){return x.id===cur;})) els.unitTrendFilter.value=cur;
+      else els.unitTrendFilter.value=activeUnitId||"all";
+    }
+  }
+  function applyUnitState(msg){
+    var u=activeUnit();
+    baseline=u?validBaseline(u.baseline):null;
+    wearSince=0; wearActive=false;
+    if(els.wearAlert){ els.wearAlert.className="alert wear"; els.wearAlert.innerHTML=""; }
+    renderDerived(true);
+    if(!running) rejudge();
+    renderUnitUI();
+    drawUnitTrend();
+    if(msg) setStatus(msg, running);
+  }
+  function setActiveUnit(id, quiet){
+    var u=null; for(var i=0;i<units.length;i++) if(units[i].id===id) u=units[i];
+    if(!u) return;
+    activeUnitId=u.id; storeSet(UNIT_ACTIVE_KEY, activeUnitId);
+    if(els.unitTrendFilter && els.unitTrendFilter.value!=="all") els.unitTrendFilter.value=u.id;
+    unitTrendCursor=-1;
+    applyUnitState(quiet?null:("호기 ‘"+u.name+"’ 선택 — "+(u.baseline?"이 호기의 기준선을 불러와 Δ 판정을 다시 계산했습니다.":"이 호기는 기준선이 아직 없습니다. 정상 상태에서 ‘정상 기준선 저장’을 누르세요.")));
+  }
+
+  /* ---------- 호기별 날짜 추이 그래프 ---------- */
+  function histUnitId(r){ return r.unitId ? String(r.unitId) : "default"; }
+  function histUnitName(r){ return r.unitName ? String(r.unitName) : "기본 호기"; }
+  function unitTrendRows(){
+    var h=loadHistory(), f=(els.unitTrendFilter && els.unitTrendFilter.value)||"all";
+    var out=[];
+    for(var i=0;i<h.length;i++){
+      var r=h[i];
+      if(f!=="all" && histUnitId(r)!==f) continue;
+      out.push(r);
+    }
+    out.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+    return out;
+  }
+  function trendTimeLabel(ts, span){
+    var d=new Date(ts), p=function(n){ return String(n).padStart(2,"0"); };
+    if(span<6*3600*1000) return p(d.getHours())+":"+p(d.getMinutes());
+    if(span<72*3600*1000) return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());
+    return (d.getMonth()+1)+"/"+d.getDate();
+  }
+  function trendFullLabel(ts){
+    var d=new Date(ts), p=function(n){ return String(n).padStart(2,"0"); };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function drawUnitTrend(){
+    var cv=els.unitTrend; if(!cv) return;
+    var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+    if(!W||!H) return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    var rows=unitTrendRows(); unitTrendPts=rows; unitTrendGeom=null;
+    if(unitTrendCursor>=rows.length) unitTrendCursor=-1;
+    var padL=30, padR=34, padT=10, padB=17;
+    if(W<430){ padL=26; padR=30; padT=8; padB=15; }
+    var plotW=W-padL-padR, plotH=H-padT-padB;
+    if(plotW<30||plotH<30) return;
+    var f=(els.unitTrendFilter && els.unitTrendFilter.value)||"all";
+    var u=(f==="all")?null:units.filter(function(x){return x.id===f;})[0];
+    if(els.unitTrendClue) els.unitTrendClue.textContent=(f==="all"?"전체 호기":(u?u.name:"—"))+" · 기록 "+rows.length+"건";
+    var n=rows.length;
+    if(!n){
+      g.fillStyle="#6f81ad"; g.font="11px sans-serif"; g.textAlign="center";
+      g.fillText("저장된 측정 이력이 없습니다 — 측정을 마치면 이력이 쌓입니다", W/2, padT+plotH/2);
+      if(els.unitTrendReadout) els.unitTrendReadout.textContent="측정을 마치면 기록이 날짜 순으로 쌓이고, 2건 이상이면 추이선이 그려집니다.";
+      return;
+    }
+    var th=thresholds(), mrg=th.margin, risk=riskDb(th);
+    var vals=[mrg, risk];
+    rows.forEach(function(r){ var a=toNum(r.gap), b=toNum(r.g76), c=toNum(r.g31); if(isFinite(a)) vals.push(a); if(isFinite(b)) vals.push(b); if(isFinite(c)) vals.push(c); });
+    var lo=Math.min.apply(null, vals), hi=Math.max.apply(null, vals);
+    if(hi-lo>40) lo=hi-40;
+    if(hi-lo<10){ var mc=(hi+lo)/2; lo=mc-5; hi=mc+5; }
+    lo-=2; hi+=2;
+    var t0=rows[0].ts, t1=rows[n-1].ts, span=t1-t0;
+    var xAt=function(i){ return n===1 ? padL+plotW/2 : padL+plotW*((rows[i].ts-t0)/(t1-t0)); };
+    var yAt=function(v){ return padT+plotH*(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)); };
+    var xs=[]; for(var xi=0; xi<n; xi++) xs.push(xAt(xi));
+    unitTrendGeom={padL:padL, padT:padT, plotW:plotW, plotH:plotH, xs:xs};
+    g.font="9px ui-monospace,monospace"; g.lineWidth=1;
+    for(var gi=0; gi<=3; gi++){
+      var gv=lo+(hi-lo)*gi/3, gy=yAt(gv);
+      g.strokeStyle="rgba(111,129,173,0.18)"; g.beginPath(); g.moveTo(padL,gy); g.lineTo(padL+plotW,gy); g.stroke();
+      g.fillStyle="#6f81ad"; g.textAlign="right"; g.fillText(fmt(gv,0), padL-4, gy+3);
+    }
+    var xt=[]; [0, Math.floor((n-1)/2), n-1].forEach(function(v){ if(xt.indexOf(v)<0) xt.push(v); });
+    xt.forEach(function(idx){
+      var gx=Math.max(padL+16, Math.min(padL+plotW-16, xs[idx]));
+      g.strokeStyle="rgba(111,129,173,0.14)"; g.beginPath(); g.moveTo(xs[idx],padT); g.lineTo(xs[idx],padT+plotH); g.stroke();
+      g.fillStyle="#6f81ad"; g.textAlign="center";
+      g.fillText(trendTimeLabel(rows[idx].ts, span), gx, H-4);
+    });
+    // 기준 점선 — 현재 설정의 주의(여유) / 위험선
+    var yyM=yAt(mrg), yyR=yAt(risk);
+    g.strokeStyle="rgba(251,191,36,0.75)"; g.setLineDash([5,4]); g.lineWidth=1.2;
+    g.beginPath(); g.moveTo(padL,yyM); g.lineTo(padL+plotW,yyM); g.stroke();
+    g.strokeStyle="rgba(248,113,113,0.8)";
+    g.beginPath(); g.moveTo(padL,yyR); g.lineTo(padL+plotW,yyR); g.stroke(); g.setLineDash([]);
+    g.font="9px ui-monospace,monospace"; g.textAlign="left";
+    g.fillStyle="#fbbf24"; g.fillText("주의 +"+fmt(mrg,1), padL+3, (yyM-3<padT+9)?yyM+10:yyM-3);
+    g.fillStyle="#f87171"; g.fillText("위험 +"+fmt(risk,1), padL+3, yyR+10);
+    function series(key, color, width, dash){
+      g.strokeStyle=color; g.lineWidth=width; g.setLineDash(dash||[]); g.lineJoin="round";
+      g.beginPath();
+      var pen=false, i, v, xx, yy;
+      for(i=0;i<n;i++){
+        v=toNum(rows[i][key]);
+        if(!isFinite(v)){ pen=false; continue; }
+        xx=xs[i]; yy=yAt(v);
+        if(!pen){ g.moveTo(xx,yy); pen=true; } else g.lineTo(xx,yy);
+      }
+      g.stroke(); g.setLineDash([]);
+      for(i=0;i<n;i++){
+        v=toNum(rows[i][key]); if(!isFinite(v)) continue;
+        g.beginPath(); g.arc(xs[i], yAt(v), width>1.5?2.6:2, 0, Math.PI*2); g.fillStyle=color; g.fill();
+      }
+    }
+    series("g31", "#38bdf8", 1.5, [4,3]);
+    series("g76", "#34d399", 1.7);
+    series("gap", "#fbbf24", 2.2);
+    if(unitTrendCursor>=0 && unitTrendCursor<n){
+      var cx=xs[unitTrendCursor];
+      g.strokeStyle="rgba(255,255,255,0.55)"; g.lineWidth=1; g.setLineDash([2,3]);
+      g.beginPath(); g.moveTo(cx,padT); g.lineTo(cx,padT+plotH); g.stroke(); g.setLineDash([]);
+      var rg=toNum(rows[unitTrendCursor].gap);
+      if(isFinite(rg)){ g.beginPath(); g.arc(cx, yAt(rg), 4.5, 0, Math.PI*2); g.strokeStyle="#fff"; g.lineWidth=1.5; g.stroke(); }
+    }
+    if(n===1){
+      g.fillStyle="#9fb0d8"; g.font="10px sans-serif"; g.textAlign="center";
+      g.fillText("기록이 1건 — 2건 이상 쌓이면 추이선이 그려져요", W/2, padT+12);
+    }
+    if(els.unitTrendReadout && unitTrendCursor<0){
+      if(n===1) els.unitTrendReadout.textContent="기록 1건 · "+trendFullLabel(rows[0].ts)+" · "+histUnitName(rows[0])+" · 7×−1× "+signed(toNum(rows[0].gap),1)+" dB — 2건 이상 쌓이면 선이 그려져요";
+      else els.unitTrendReadout.textContent="기록 "+n+"건 ("+trendFullLabel(rows[0].ts)+" ~ "+trendFullLabel(rows[n-1].ts)+") — 점을 터치/호버하면 그 측정값을 보여 줍니다";
+    }
+  }
+  function unitTrendPick(ev){
+    var cv=els.unitTrend, r=cv.getBoundingClientRect();
+    var x=ev.clientX-r.left, y=ev.clientY-r.top;
+    var rows=unitTrendPts, G=unitTrendGeom;
+    if(!rows.length || !G) return;
+    if(x<G.padL-8 || x>G.padL+G.plotW+8 || y<0 || y>cv.clientHeight){ unitTrendCursor=-1; drawUnitTrend(); return; }
+    var best=-1, bd=Infinity, i;
+    for(i=0;i<rows.length;i++){ var d=Math.abs(G.xs[i]-x); if(d<bd){ bd=d; best=i; } }
+    if(best<0 || bd>28){ unitTrendCursor=-1; drawUnitTrend(); return; }
+    unitTrendCursor=best;
+    var rec=rows[best], g76=toNum(rec.g76), g31=toNum(rec.g31);
+    if(els.unitTrendReadout) els.unitTrendReadout.textContent=trendFullLabel(rec.ts)+" · "+histUnitName(rec)+" · 7×−1× "+signed(toNum(rec.gap),1)+" dB · 7×−6× "+(isFinite(g76)?signed(g76,1)+" dB":"—")+" · 3×−1× "+(isFinite(g31)?signed(g31,1)+" dB":"—")+" · "+(rec.zone||"—");
+    drawUnitTrend();
+  }
+
   function initTable(){
     var s=settings(), html="";
     components(s).forEach(function(c){
@@ -1939,6 +2630,7 @@
 
   function begin(m, label){
     mode=m; running=true; startAt=performance.now(); elapsedBefore=0; resetAcc();
+    specInit(m);
     els.btnStop.disabled=false; els.btnMic.disabled=true;
     setStatus(label, true);
     requestWakeLock();
@@ -1959,6 +2651,8 @@
     setStatus(prefix+" · 총 "+mmss(elapsedBefore)+" · 이력 저장됨", false);
     finalJudge();
     renderAB(lastFrame ? {band14:lastFrame.band2N, gap:lastFrame.gap, res:lastFrame.res} : {band14:0,gap:0,res:0});
+    drawSpecgram(true);
+    drawUnitTrend();
     saveSession();
   }
   function loop(){
@@ -1969,9 +2663,12 @@
       var res=analyze(s);
       lastEff=res.eff;
       render(res, s);
-      drawTrend(performance.now());
+      var nowMs=performance.now();
+      drawTrend(nowMs);
       drawSpectrum(res, s, res.eff);
-      if(performance.now()-lastSessionSaveAt>2000) saveSession();
+      specPushColumn(nowMs);
+      drawSpecgram(false);
+      if(nowMs-lastSessionSaveAt>2000) saveSession();
     }catch(e){
       // 한 프레임이 실패해도 측정이 조용히 멈추지 않도록 원인을 남긴다.
       running=false; cancelAnimationFrame(rafId); stopSource(); releaseWakeLock();
@@ -2009,8 +2706,10 @@
     if(wearActive) detail+=" · 보조 경고: 접촉 약화·마모 의심 (기준선 대비 하한 이상 하락 10초 지속)";
     setVerdict(zi.cls, "최종: "+zi.short, detail, true);
 
+    var au=ensureActiveUnit(); renderUnitUI();
     var rec={
       ts:Date.now(),
+      unitId:au.id, unitName:au.name,
       src: mode==="file" ? (fileName||"파일") : "마이크",
       rpmIn:s.rpm, rpmTrack:lastFrame?lastFrame.rpm:null, blades:s.blades, holes:s.holes, n:s.n,
       zone:zi.short, gap:acc.gapDb/acc.n, d147:acc.d147/acc.n,
@@ -2034,7 +2733,7 @@
   function saveHistory(rec){
     var h=loadHistory();
     h.unshift(rec);
-    if(h.length>10) h=h.slice(0,10);
+    if(h.length>60) h=h.slice(0,60);   // 날짜별 추이용으로 최근 60건 보관
     storeSet("pfa2_history", h);
     renderHistory();
   }
@@ -2046,11 +2745,12 @@
   }
   function renderHistory(){
     var h=loadHistory();
-    if(!h.length){ els.histList.innerHTML="저장된 이력이 없습니다."; return; }
+    unitTrendCursor=-1;
+    if(!h.length){ els.histList.innerHTML="저장된 이력이 없습니다."; drawUnitTrend(); return; }
     var html="";
     h.forEach(function(r,i){
       var d=new Date(r.ts);
-      html+='<div class="row"><b>'+(i+1)+'. '+d.toLocaleString("ko-KR")+'</b> · '+(r.src||"—")+
+      html+='<div class="row"><b>'+(i+1)+'. '+d.toLocaleString("ko-KR")+'</b> · <b>'+escHtml(histUnitName(r))+'</b> · '+(r.src||"—")+
         ' · <span class="'+zoneClass(r.zone)+'">'+(r.zone||"—")+'</span><br>'+
         'RPM '+fmt(r.rpmIn,0)+(isFinite(r.rpmTrack)?'→'+fmt(r.rpmTrack,1):"")+' · 홀 '+r.holes+'/'+r.blades+' (n='+r.n+'×) · '+(r.dur||"")+'<br>'+
         '7×−1× '+signed(r.gap,1)+'dB · 14×−7× '+signed(r.d147,1)+'dB · SNR '+fmt(r.snrN,1)+'/'+fmt(r.snr2N,1)+'dB · 4–5k '+fmt(r.res,1)+'dB'+
@@ -2058,6 +2758,7 @@
         (r.sum?'<br><b>'+escHtml(r.sum)+'</b>':'')+'</div>';
     });
     els.histList.innerHTML=html;
+    drawUnitTrend();
   }
 
   function download(blob, name){
@@ -2073,10 +2774,11 @@
   }
   function buildCsv(){
     var h=loadHistory();
-    var rows=[["시각","입력","RPM입력","실측RPM","블레이드","다이홀","지배배수","판정","7x-1x_dB","14x-7x_dB","7x_SNR_dB","14x_SNR_dB","4-5kHz_dB","캐비테이션_dB","측대역비_dB","측정시간","7x-6x_dB","6x-8x_dB","3x-1x_dB","14x_le_1x_pct"]];
+    var rows=[["시각","호기","입력","RPM입력","실측RPM","블레이드","다이홀","지배배수","판정","7x-1x_dB","14x-7x_dB","7x_SNR_dB","14x_SNR_dB","4-5kHz_dB","캐비테이션_dB","측대역비_dB","측정시간","7x-6x_dB","6x-8x_dB","3x-1x_dB","14x_le_1x_pct"]];
     if(!h.length && lastFrame){
       var sv=lastFrame.sumVals||{};
-      h=[{ts:Date.now(), src:(mode==="file"?fileName:"마이크")||"현재", rpmIn:settings().rpm, rpmTrack:lastFrame.rpm,
+      var auCsv=activeUnit();
+      h=[{ts:Date.now(), unitId:auCsv?auCsv.id:null, unitName:auCsv?auCsv.name:"기본 호기", src:(mode==="file"?fileName:"마이크")||"현재", rpmIn:settings().rpm, rpmTrack:lastFrame.rpm,
           blades:settings().blades, holes:settings().holes, n:settings().n,
           zone:zoneInfo(lastFrame.zone,settings()).short, gap:lastFrame.gap, d147:lastFrame.d147,
           snrN:lastFrame.snrN, snr2N:lastFrame.snr2N, res:lastFrame.res, cav:lastFrame.cav,
@@ -2086,7 +2788,7 @@
           g31:isFinite(sv.r31)?sv.r31:null, p14le1:isFinite(sv.p14)?sv.p14:null}];
     }
     h.forEach(function(r){
-      rows.push([new Date(r.ts).toLocaleString("ko-KR"), r.src, fmt(r.rpmIn,0), fmt(r.rpmTrack,1),
+      rows.push([new Date(r.ts).toLocaleString("ko-KR"), histUnitName(r), r.src, fmt(r.rpmIn,0), fmt(r.rpmTrack,1),
         r.blades, r.holes, r.n, r.zone, fmt(r.gap,2), fmt(r.d147,2), fmt(r.snrN,2), fmt(r.snr2N,2),
         fmt(r.res,2), fmt(r.cav,2), fmt(r.sb,2), r.dur, fmt(r.g76,2), fmt(r.sym68,2), fmt(r.g31,2), fmt(r.p14le1,1)]);
     });
@@ -2104,6 +2806,7 @@
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
     .then(function(st){
       ensureContext(); stopSource(); stream=st;
+      fileDurMs=0;
       source=ctx.createMediaStreamSource(st);
       source.connect(analyser); source.connect(sbAnalyser);
       begin("mic","마이크 실시간 분석 중 — 에코 제거·노이즈 억제·자동 게인 모두 꺼짐");
@@ -2124,6 +2827,7 @@
     }).then(function(audioBuf){
       stopSource();
       fileLoopOn=!!(els.fileLoop && els.fileLoop.checked);
+      fileDurMs=Math.round(audioBuf.duration*1000);
       source=ctx.createBufferSource();
       source.buffer=audioBuf; source.loop=fileLoopOn;
       source.onended=function(){ if(running && mode==="file") finishRun("파일 분석 완료 (1회 전체)"); };
@@ -2187,18 +2891,86 @@
                sym68:isFinite(rr.sym)?rr.sym:null,
                r31:(acc.sumR31N?acc.sumR31/acc.sumR31N:null),
                p14le1:(acc.c14?acc.c14le1/acc.c14*100:null) };
-    storeSet("pfa2_baseline", baseline);
+    var u=ensureActiveUnit();
+    u.baseline=baseline;
+    saveUnits();
+    renderUnitUI();
     wearSince=0; wearActive=false;
     renderBaselineInfo(null);
-    setStatus("정상 기준선을 저장했습니다 (측정 평균 "+acc.n.toLocaleString("ko-KR")+"샘플 기준).", true);
+    setStatus("정상 기준선을 저장했습니다 — 호기 ‘"+u.name+"’ (측정 평균 "+acc.n.toLocaleString("ko-KR")+"샘플 기준).", true);
   });
   els.btnBaselineClear.addEventListener("click", function(){
-    baseline=null; storeSet("pfa2_baseline", null);
+    var u=activeUnit();
+    baseline=null;
+    if(u){ u.baseline=null; saveUnits(); }
     wearSince=0; wearActive=false;
     els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
     renderBaselineInfo(null);
-    setStatus("기준선을 삭제했습니다. 마모·접촉 약화 판정은 비활성입니다.", running);
+    if(!running) rejudge();
+    renderUnitUI();
+    drawUnitTrend();
+    setStatus("기준선을 삭제했습니다"+(u?(" (호기 ‘"+u.name+"')"):"")+". 마모·접촉 약화 판정은 비활성입니다.", running);
   });
+
+  /* ---------- 폭포수 스펙트로그램 · 호기 UI 이벤트 ---------- */
+  els.specCanvas.addEventListener("pointerdown", function(ev){ try{ els.specCanvas.setPointerCapture(ev.pointerId); }catch(e){} specPointer(ev); });
+  els.specCanvas.addEventListener("pointermove", function(ev){ if(ev.pointerType==="mouse" || ev.buttons) specPointer(ev); });
+  els.specCanvas.addEventListener("pointerleave", function(ev){ if(ev.pointerType==="mouse"){ specCursor=null; specUpdateReadout(null); drawSpecgram(true); } });
+  els.btnSpecFull.addEventListener("click", function(){ setSpecView("full"); });
+  els.btnSpecZoom.addEventListener("click", function(){ setSpecView("zoom"); });
+  els.specGuides.addEventListener("change", function(){ specGuidesOn=!!els.specGuides.checked; saveSpecPrefs(); drawSpecgram(true); });
+  els.btnSpecPng.addEventListener("click", function(){ specSavePng(); });
+
+  els.btnUnitAdd.addEventListener("click", function(){
+    els.unitAddRow.style.display="flex";
+    els.unitNewName.value="";
+    try{ els.unitNewName.focus(); }catch(e){}
+  });
+  els.btnUnitAddCancel.addEventListener("click", function(){ els.unitAddRow.style.display="none"; });
+  function addUnitFromInput(){
+    var nm=(els.unitNewName.value||"").trim();
+    if(!nm) nm="호기 "+(units.length+1);
+    var base=nm, k2=2; while(units.some(function(x){ return x.name===nm; })){ nm=base+" "+(k2++); }
+    var u={id:"u"+Date.now().toString(36)+Math.floor(Math.random()*1000), name:nm.slice(0,30), baseline:null, ts:Date.now()};
+    units.push(u);
+    els.unitAddRow.style.display="none";
+    saveUnits();
+    activeUnitId=u.id; storeSet(UNIT_ACTIVE_KEY, activeUnitId);
+    if(els.unitTrendFilter) els.unitTrendFilter.value=u.id;
+    unitTrendCursor=-1;
+    applyUnitState("호기 ‘"+u.name+"’을(를) 추가했습니다. 정상 상태에서 측정 후 ‘정상 기준선 저장’을 누르면 이 호기의 기준선이 됩니다.");
+  }
+  els.btnUnitAddOk.addEventListener("click", addUnitFromInput);
+  els.unitNewName.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); addUnitFromInput(); } });
+  els.unitSelect.addEventListener("change", function(){ setActiveUnit(els.unitSelect.value); });
+  els.btnUnitDel.addEventListener("click", function(){
+    var u=activeUnit(); if(!u) return;
+    var now=Date.now();
+    if(now-unitDelArmAt>3500){
+      unitDelArmAt=now;
+      els.btnUnitDel.textContent="정말 삭제?";
+      els.btnUnitDel.classList.add("danger");
+      if(unitDelTimer) clearTimeout(unitDelTimer);
+      unitDelTimer=setTimeout(function(){ els.btnUnitDel.textContent="삭제"; els.btnUnitDel.classList.remove("danger"); unitDelArmAt=0; }, 3500);
+      setStatus("호기 ‘"+u.name+"’과 이 호기의 기준선을 삭제하려면 ‘정말 삭제?’를 한 번 더 누르세요(측정 이력은 남습니다).", running);
+      return;
+    }
+    unitDelArmAt=0;
+    if(unitDelTimer){ clearTimeout(unitDelTimer); unitDelTimer=0; }
+    els.btnUnitDel.textContent="삭제"; els.btnUnitDel.classList.remove("danger");
+    units=units.filter(function(x){ return x.id!==u.id; });
+    activeUnitId=units.length?units[0].id:null;
+    if(els.unitTrendFilter){
+      if(els.unitTrendFilter.value===u.id || !units.some(function(x){ return x.id===els.unitTrendFilter.value; })) els.unitTrendFilter.value="all";
+    }
+    saveUnits();
+    unitTrendCursor=-1;
+    applyUnitState("호기 ‘"+u.name+"’을(를) 삭제했습니다. (측정 이력은 남아 있습니다)");
+  });
+  els.unitTrendFilter.addEventListener("change", function(){ unitTrendCursor=-1; drawUnitTrend(); });
+  els.unitTrend.addEventListener("pointerdown", function(ev){ try{ els.unitTrend.setPointerCapture(ev.pointerId); }catch(e){} unitTrendPick(ev); });
+  els.unitTrend.addEventListener("pointermove", function(ev){ if(ev.pointerType==="mouse" || ev.buttons){ var now=performance.now(); if(now-utPtrLast>50){ utPtrLast=now; unitTrendPick(ev); } } });
+  els.unitTrend.addEventListener("pointerleave", function(ev){ if(ev.pointerType==="mouse"){ unitTrendCursor=-1; drawUnitTrend(); } });
 
   document.querySelectorAll(".chip[data-rpm]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -2215,8 +2987,8 @@
   }
 
   ["thrDanger","marginDb","riskDb","wearDrop"].forEach(function(id){
-    $(id).addEventListener("input", function(){ saveThresholds(); renderDerived(true); rejudge(); });
-    $(id).addEventListener("change", function(){ saveThresholds(); renderDerived(true); rejudge(); });
+    $(id).addEventListener("input", function(){ saveThresholds(); renderDerived(true); rejudge(); drawUnitTrend(); });
+    $(id).addEventListener("change", function(){ saveThresholds(); renderDerived(true); rejudge(); drawUnitTrend(); });
   });
   if(els.sens) els.sens.addEventListener("change", function(){ saveSens(); if(!running) rejudge(); });
   if(els.lineMemo){
@@ -2229,19 +3001,24 @@
   });
   els.autoTrack.addEventListener("change", function(){ saveSettings(); renderDerived(); });
   els.bands.addEventListener("change", function(){ if(!running) drawSpectrum(null, settings(), null); });
-  window.addEventListener("resize", function(){ if(!running){ drawSpectrum(null, settings(), null); drawTrend(0); } });
+  window.addEventListener("resize", function(){ if(!running){ drawSpectrum(null, settings(), null); drawTrend(0); } drawSpecgram(true); drawUnitTrend(); });
 
   /* ---------- 초기화 ---------- */
   restoreSettings();
   restoreThresholds();
   restoreSens();
   var memoV=storeGet("pfa2_line_memo"); if(typeof memoV==="string" && els.lineMemo) els.lineMemo.value=memoV;
-  baseline=storeGet("pfa2_baseline");
-  if(baseline && !(isFinite(baseline.bandN)&&isFinite(baseline.band2N)&&isFinite(baseline.n))) baseline=null;
+  var specPref=storeGet("pfa2_spec");
+  if(specPref){ if(specPref.view==="zoom"||specPref.view==="full") specView=specPref.view; if(typeof specPref.guides==="boolean") specGuidesOn=specPref.guides; }
+  syncSpecButtons();
+  loadUnits();
+  renderUnitUI();
   renderHistory();
   renderDerived();
   markPreset();
   restoreSession();
+  drawSpecgram(true);
+  drawUnitTrend();
 })();
 </script>
 <script>
