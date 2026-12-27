@@ -85,8 +85,8 @@
   .vrow{display:flex;align-items:center;gap:8px;min-width:0}
   .badge{flex:none;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#1e2b52;
     color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
-  .vdiffs{margin-left:auto;display:flex;gap:9px;font-family:var(--mono);font-size:11px;font-weight:700;
-    color:var(--muted);white-space:nowrap;overflow:hidden}
+  .vdiffs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 9px;font-family:var(--mono);font-size:11px;font-weight:700;
+    color:var(--muted);white-space:nowrap;min-width:0}
   .vdiffs span.ok{color:var(--green)}.vdiffs span.warn{color:var(--orange)}.vdiffs span.bad{color:var(--red)}
   .vline{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45;font-family:var(--mono);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -94,6 +94,7 @@
   .verdict.ok{border-color:#065f46;background:#0b2e2a}.verdict.ok .badge{background:#0f3d33;color:var(--green)}
   .verdict.warn{border-color:#92400e;background:#33230a}.verdict.warn .badge{background:#4a3306;color:var(--orange)}
   .verdict.bad{border-color:#991b1b;background:#3a1014}.verdict.bad .badge{background:#4d1418;color:var(--red)}
+  .verdict.count{border-color:#92400e;background:#33230a}.verdict.count .badge{background:#4a3306;color:var(--orange);font-size:19px;padding:7px 15px;letter-spacing:-.01em}
   .vdip{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--faint);margin-top:3px;line-height:1.4;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vdip.ok{color:var(--muted)}.vdip.warn{color:var(--orange)}.vdip.bad{color:var(--red)}
@@ -110,7 +111,7 @@
   .charthead h2{font-size:11.5px;margin:0;white-space:nowrap}
   .charthead .clue{font-size:9.5px;color:var(--faint);font-family:var(--mono);white-space:normal;line-height:1.3;text-align:right;min-width:0}
   .charthead .clue b{font-weight:800}
-  canvas#trend{display:block;width:100%;height:142px;background:#081026;border:1px solid var(--line);border-radius:9px}
+  canvas#trend{display:block;width:100%;height:156px;background:#081026;border:1px solid var(--line);border-radius:9px}
   canvas#spec{display:block;width:100%;height:150px;background:#081026;border:1px solid var(--line);border-radius:9px}
   canvas#spectrogram{display:block;width:100%;height:176px;background:#05070f;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:crosshair}
   canvas#unitTrend{display:block;width:100%;height:176px;background:#081026;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:crosshair}
@@ -344,10 +345,10 @@
             <li><span class="o">접촉 부족 주의</span>: 7×−1× 차이가 여유값(기본 +5dB) 미만 — 1×+여유값 착지대를 벗어났으므로 더 내리지 마세요.</li>
             <li><span class="g">적정 구간</span>: 그 사이. 같은 상태가 10초 이상 지속될 때 확정됩니다.</li>
             <li><b>시간 추이</b>: 최근 60초 동안 1×·7×·14× 대역 레벨을 겹쳐 그립니다. 14× 선이 내려오고 7× 선이 1×+여유값(기본 +5dB) 점선에 닿는 자리가 면압을 멈출 자리이고, 그 점선을 벗어나면 주의, 1×+위험선(빨간 점선) 아래로 내려가면 위험입니다.</li>
-            <li><b>주파수별 점검 참고(맨 아래)</b>: RSF 고조파 비율로 축 정렬 불량·볼트 풀림·칼날 이빠짐·헤드 유격/고착·축 편심을 1차 선별합니다. SKF 진동 진단 비율과 펌프 음향 문헌을 참고한 값이며 <b>절대 dB 표준이 없습니다</b>. 배지는 네 단계입니다 — <span class="r">의심</span> / <span class="o">주의</span> / <span class="g">정상</span> / 회색 <b>보류</b>(1×RSF·1×BPF 신호가 약해 판정할 수 없는 상태로, 정상이 아닙니다). 그래서 ① 1×RSF 같은 기준 성분이 뚜렷한 피크인지(현저도) 먼저 확인하고(아니면 “보류”), ② <b>정상 기준선 저장</b> 후에는 <b>기준선 대비 변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정하며, ③ <b>판정 민감도</b>에 따라 최근 창의 지속 비율을 봅니다 — 엄격=기존 비율·즉시, 현장 표준(기본)=최근 10초 중 60% 이상, 여유=최근 15초 중 75% 이상. 의심 시 진동계·육안 점검으로 최종 확인하세요. <b>이 민감도는 주의/의심 배지에만 적용되고 1×+5 dB 착지대·1×+4 dB 위험선은 그대로입니다.</b></li>
-            <li><b>이웃 배수(n−1·n·n+1)</b>: 7× 양옆 6×·8×를 함께 봅니다. 7×−6× 간격이 무너지면 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날·샤프트 미세 진동으로 봅니다. 7×−6×가 정상보다 5 dB 이상 줄면 의심, 6×·8×가 7× 10 dB 안에서 대칭이면 주의입니다.</li>
+            <li><b>주파수별 점검 참고(맨 아래)</b>: RSF 고조파 비율로 축 정렬 불량·볼트 풀림·칼날 이빠짐·헤드 유격/고착·축 편심을 1차 선별합니다. SKF 진단 비율과 펌프 음향 문헌을 참고한 값이며 <b>절대 dB 표준이 없습니다</b>. 배지는 네 단계입니다 — <span class="r">의심</span> / <span class="o">주의</span> / <span class="g">정상</span> / 회색 <b>보류</b>(1×RSF·1×BPF 신호가 약해 판정할 수 없는 상태로, 정상이 아닙니다). 그래서 ① 1×RSF 같은 기준 성분이 뚜렷한 피크인지(현저도) 먼저 확인하고(아니면 “보류”), ② <b>정상 기준선 저장</b> 후에는 <b>기준선 대비 변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정하며, ③ <b>판정 민감도</b>에 따라 최근 창의 지속 비율을 봅니다 — 엄격=기존 비율·즉시, 현장 표준(기본)=최근 10초 중 60% 이상, 여유=최근 15초 중 75% 이상. 현저도 기준은 엄격 10 dB · 현장 표준(기본) 15 dB · 여유 18 dB입니다. 아래 임계값은 <b>현장 표준(기본)</b> 기준이며, 판정 민감도를 바꾸면 함께 바뀝니다. 의심 시 진동계·육안 점검으로 최종 확인하세요. <b>이 민감도는 주의/의심 배지에만 적용되고 1×+5 dB 착지대·1×+4 dB 위험선은 그대로입니다.</b></li>
+            <li><b>이웃 배수(n−1·n·n+1)</b>: 7× 양옆 6×·8×를 함께 봅니다. 7×−6× 간격이 무너지면 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날·샤프트 미세 진동으로 봅니다. 현장 표준(기본) 기준으로 7×−6× 간격이 3 dB 이하로 좁으면(기준선이 있으면 기준선 대비 5 dB 이상 줄면) 의심, 6×·8×가 7×보다 10 dB 안이면서 서로 3 dB 안으로 대칭 상승하면 주의입니다.</li>
             <li><b>RPM 자동 추적</b>: 1×BPF 자리에 ±RSF 측대역이 비슷한 세기로 서면 1× 단독 피크가 옮겨 다녀 7× 밴드가 빗나갑니다. 그래서 자동 추적은 입력 RPM ±10% 안에서 지배 배수 n×·2n×(7×·14×)가 함께 가장 강한 기본 주파수를 약 1.2초 평균 스펙트럼에서 찾아(comb) 따라갑니다.</li>
-            <li><b>추가 진단</b>: 4,000~5,000Hz 고정 접촉 마찰 공진 대역(US 5,330,340 A), BPF ±1×RSF 측대역(편마모·축 흔들림, BPF 대비 −10dB 이내로 올라오면 주의). 측대역은 BPF 본체 누설과 섞이지 않도록 16,384 크기 FFT로 따로 재고, 같은 폭으로 잰 BPF 본체와 비교합니다. 최근 20초 헌팅 변동폭(max−min), 300~2,000Hz 캐비테이션 대역.</li>
+            <li><b>추가 진단</b>: 4,000~5,000Hz 고정 접촉 마찰 공진 대역(US 5,330,340 A), BPF ±1×RSF 측대역(편마모·축 흔들림 — BPF 본체 대비 +4 dB 이상이면 주의, +7 dB 이상이면 의심, 현장 표준 기준). 측대역은 BPF 본체 누설과 섞이지 않도록 16,384 크기 FFT로 따로 재고, 같은 폭으로 잰 BPF 본체와 비교합니다. 최근 20초 헌팅 변동폭(max−min), 300~2,000Hz 캐비테이션 대역(저역 300–2,000Hz − 고역 8–12kHz 기울기 +16 dB 이상 주의, +20 dB 이상 의심).</li>
             <li><b>판정 구조의 근거</b>: 접촉 신호에 상한·하한을 두는 구조는 US20190184590A1(상한 초과 = 접촉압 과다, 하한 미만 = 마모·접촉 상실, 기준값은 기계별 교정), 접촉 시그니처가 접촉압에 비례한다는 것은 EP 0632758B1에서 가져왔습니다. 임계값·여유값·지속시간 같은 숫자는 특허 값이 아니라 <b>현장 조정값</b>이므로 실측으로 맞춰 쓰세요.</li>
             <li><b>입력 레벨</b>: 피크가 −1dBFS에 가까우면 포화로 값이 왜곡됩니다. RMS −60dBFS 미만이 계속되면 신호가 약해 판정이 불안정합니다.</li>
             <li><b>SNR 표기 주의</b>: SNR을 “대역 신호 에너지 ÷ 대역 잡음 총량”으로 고쳤기 때문에(v2 이전은 잡음 1빈 기준) 같은 소리도 <b>예전보다 8~17dB 낮게</b> 나옵니다. 면압 과다 7× SNR 기준(기본 20dB)은 현장 정상 상태에서 새 값이 얼마로 나오는지 본 뒤 “판정 기준”에서 다시 맞추세요. 값·기준선·이력은 이 기기에만 저장됩니다.</li>
@@ -524,7 +525,15 @@
         </select></label>
       <label class="field"><span>RPM 헌팅 보상 비율</span>
         <input type="number" id="hunting" value="0.03" min="0" max="0.5" step="0.005" inputmode="decimal"></label>
+      <label class="field"><span>시작 대기 / 초반 무시 (초)</span>
+        <select id="startDelay">
+          <option value="0">0초</option>
+          <option value="3" selected>3초</option>
+          <option value="5">5초</option>
+          <option value="10">10초</option>
+        </select></label>
     </div>
+    <div class="note" style="margin-top:8px">※ <b>시작 대기 / 초반 무시 (초)</b> — 기본 <b>3초</b>. 마이크 ‘측정 시작’은 마이크를 바로 열고 <b>N → … → 1 카운트다운</b> 뒤부터 FFT·집계·스펙트로그램·시간 추이를 시작합니다(카운트다운 중 ■ 중지로 취소). 파일 분석은 처음부터 재생하되 앞 N초를 <b>판정 집계에서 제외</b>합니다(파일 길이가 N초 이하면 전체 집계). 0초는 즉시 시작입니다.</div>
     <label class="toggle long"><input type="checkbox" id="autoTrack" checked><span>RPM 자동 추적 — 입력 RPM 기준 ±10% 안에서 실제 1×BPF 피크를 찾아 n×·2n× 위치를 따라갑니다</span></label>
     <div class="derived" id="derived"></div>
   </details>
@@ -618,31 +627,31 @@
 
   <details class="panel" id="detRef" open>
     <summary><span>🔧 주파수별 기계 이상 점검 참고 (소리 진단)</span><span class="sumbadge idle" id="refSumBadge">대기</span></summary>
-    <div class="note">※ SKF 진동 진단 비율·펌프 음향 문헌을 참고한 <b>1차 의심 선별용(절대 dB 표준 없음)</b>입니다. <b>정상 기준선 저장</b> 후에는 이 호기의 기준선 값과의 <b>변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정합니다. 실제 칩 상태·토크와 함께 보고 판단하세요. 판정 민감도(상세 설정 → 판정 기준)는 이 배지에만 적용되고 <b>1×+5 dB 착지대·1×+4 dB 위험선은 민감도와 관계없이 그대로</b>입니다.</div>
+    <div class="note">※ SKF 진동 진단 비율·펌프 음향 문헌을 참고한 <b>1차 의심 선별용(절대 dB 표준 없음)</b>입니다. <b>정상 기준선 저장</b> 후에는 이 호기의 기준선 값과의 <b>변화(Δ)</b>로, 없을 때는 보수적인 절대값으로 판정합니다. 실제 칩 상태·토크와 함께 보고 판단하세요. 판정 민감도(상세 설정 → 판정 기준)는 이 배지에만 적용되고 <b>1×+5 dB 착지대·1×+4 dB 위험선은 민감도와 관계없이 그대로</b>입니다. 아래 각 행의 임계값은 <b>현장 표준(기본)</b> 기준입니다(엄격·여유를 고르면 함께 바뀝니다).</div>
     <div class="fr" id="frCav">
       <div class="frhead"><span class="ft cav">300–2,000Hz</span><b class="frname">캐비테이션 · 공기 혼입</b><span class="fbadge idle" id="frCavB">대기</span></div>
       <div class="frval" id="frCavV">측정 대기</div>
-      <div class="frwhy" id="frCavW">300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).</div>
+      <div class="frwhy" id="frCavW">저역 300–2,000Hz − 고역 8–12kHz 기울기가 현장 표준(기본) +16 dB 이상이면 주의, +20 dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +3 dB / +5 dB). 300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).</div>
     </div>
     <div class="fr" id="frSide">
       <div class="frhead"><span class="ft side" id="refRsf1">1×RSF</span><b class="frname">칼날 이빠짐 · 헤드 유격/고착 · 축 편심 (BPF±1×RSF 측대역)</b><span class="fbadge idle" id="frSideB">대기</span></div>
       <div class="frval" id="frSideV">측정 대기</div>
-      <div class="frwhy" id="frSideW">BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.</div>
+      <div class="frwhy" id="frSideW">BPF±1×RSF 측대역 − BPF 본체가 현장 표준(기본) +4 dB 이상이면 주의, +7 dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +3 dB / +5 dB). 측대역이 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.</div>
     </div>
     <div class="fr" id="frAlign">
       <div class="frhead"><span class="ft low">2×RSF</span><b class="frname">축 정렬 불량 (저주파 고조파)</b><span class="fbadge idle" id="frAlignB">대기</span></div>
       <div class="frval" id="frAlignV">측정 대기</div>
-      <div class="frwhy" id="frAlignW">2×RSF가 1×RSF 대비 −6dB(약 50%) 이상이면 주의, 1×보다 크면(+3.5dB, 150%↑) 강한 정렬 불량으로 봅니다(SKF 비율 기준).</div>
+      <div class="frwhy" id="frAlignW">2×RSF가 1×RSF 대비 현장 표준(기본) −2 dB 이상이면 주의, +5 dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +3 dB / +5 dB · SKF 비율 기준).</div>
     </div>
     <div class="fr" id="frBolt">
       <div class="frhead"><span class="ft low" id="refRsf234">2~4×RSF</span><b class="frname">볼트 · 베이스 풀림</b><span class="fbadge idle" id="frBoltB">대기</span></div>
       <div class="frval" id="frBoltV">측정 대기</div>
-      <div class="frwhy" id="frBoltW">2·3·4·5×RSF 중 3개 이상이 1×RSF 대비 −14dB(약 20%) 이상으로 함께 오르면 볼트·베이스 풀림으로 봅니다.</div>
+      <div class="frwhy" id="frBoltW">2·3·4·5×RSF 중 1×RSF 대비 −14 dB(약 20%) 이상으로 함께 오르는 배수가 현장 표준(기본) 2개 이상이면 주의, 3개 이상이면 의심입니다(기준선이 있으면 기준선보다 2개 / 3개 늘 때).</div>
     </div>
     <div class="fr" id="frNeigh">
       <div class="frhead"><span class="ft low" id="refNeighTag">6×·8× 이웃</span><b class="frname">홀 막힘 vs 칼날·샤프트 미세 진동</b><span class="fbadge idle" id="frNeighB">대기</span></div>
       <div class="frval" id="frNeighV">측정 대기</div>
-      <div class="frwhy" id="frNeighW">7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 6×·7×가 같이 내려가면 면압·접촉력 부족, 7× 유지에 6×만 상승(7×−6× 축소)이면 일부 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날 간격·개별 날 접촉 편차(미세 진동)로 봅니다.</div>
+      <div class="frwhy" id="frNeighW">7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 현장 표준(기본) 기준으로 7×−6× 간격이 3 dB 이하로 좁거나 기준선 대비 5 dB 이상 줄면 의심(일부 홀 막힘·4~5 kHz 공진), 6×·8×가 7×보다 10 dB 안이면서 서로 3 dB 안이면 주의(칼날 간격·개별 날 접촉 편차 미세 진동)입니다. 6×·7×가 같이 내려가면 면압·접촉력 부족으로 봅니다.</div>
     </div>
     <div class="fr">
       <div class="frhead"><span class="ft gear">기어 잇수×회전수</span><b class="frname">감속기 기어 마모 (참고)</b></div>
@@ -663,7 +672,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var els = {
     rpm:$("rpm"), blades:$("blades"), holes:$("holes"), fft:$("fft"), maxfreq:$("maxfreq"),
-    maxfreqAuto:$("maxfreqAuto"), hunting:$("hunting"), autoTrack:$("autoTrack"),
+    maxfreqAuto:$("maxfreqAuto"), hunting:$("hunting"), autoTrack:$("autoTrack"), startDelay:$("startDelay"),
     hint:$("hint"), derived:$("derived"), status:$("status"),
     verdict:$("verdict"), vBig:$("vBig"), vSmall:$("vSmall"), vGap7:$("vGap7"), vGap14:$("vGap14"), vDip:$("vDip"), micState:$("micState"),
     g147v:$("g147v"), g147s:$("g147s"), g71v:$("g71v"), g71s:$("g71s"), gInstr:$("gInstr"),
@@ -702,6 +711,7 @@
   var ctx=null, analyser=null, freqData=null, timeData=null, pow=null, source=null, stream=null, rafId=null;
   var sbAnalyser=null, sbData=null, sbPow=null; // 측대역 전용 고해상도 분석기 (FFT 16384)
   var running=false, mode=null, startAt=0, elapsedBefore=0, fileName="";
+  var counting=false, countdownTimer=null, countdownLeft=0, cdSnap=null;   // 마이크 시작 카운트다운(시작 대기/초반 무시)
   var lastEff=null, lastFrame=null;
   var acc=null;
   var baseline=null;
@@ -826,10 +836,36 @@
     th=th||thresholds();
     return Math.min(th.risk, th.margin);
   }
+  // 시작 대기 / 초반 무시 (초) — 기본 3초, 선택 0/3/5/10초
+  function delaySec(){
+    var v=els.startDelay?parseFloat(els.startDelay.value):3;
+    if(!isFinite(v)||v<0) v=3;
+    return Math.round(v);
+  }
+  // 파일 분석 초반 무시 시간(ms) — 아주 짧은 파일(총 길이 ≤ N초)이면 0(전체 집계로 폴백)
+  function fileWarmupMs(){
+    if(mode!=="file") return 0;
+    var dlys=delaySec();
+    if(dlys<=0) return 0;
+    if(fileDurMs>0 && fileDurMs<=dlys*1000) return 0;
+    return dlys*1000;
+  }
+  // 주파수별 점검 참고 — 대기 상태 설명(현장 표준 SENS.standard 기본값과 일치)
+  function refIdleWhy(){
+    var d=SENS.standard;
+    return {
+      frCav:"저역 300–2,000Hz − 고역 8–12kHz 기울기가 현장 표준(기본) +"+d.cavAbsW+" dB 이상이면 주의, +"+d.cavAbsB+" dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +"+d.cavDW+" dB / +"+d.cavDB+" dB). 300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).",
+      frSide:"BPF±1×RSF 측대역 − BPF 본체가 현장 표준(기본) +"+d.sideAbsW+" dB 이상이면 주의, +"+d.sideAbsB+" dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +"+d.sideDW+" dB / +"+d.sideDB+" dB). 측대역이 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.",
+      frAlign:"2×RSF가 1×RSF 대비 현장 표준(기본) "+(d.alignAbsW<0?"−"+Math.abs(d.alignAbsW):"+"+d.alignAbsW)+" dB 이상이면 주의, +"+d.alignAbsB+" dB 이상이면 의심입니다(기준선이 있으면 기준선 대비 +"+d.alignDW+" dB / +"+d.alignDB+" dB · SKF 비율 기준).",
+      frBolt:"2·3·4·5×RSF 중 1×RSF 대비 −14 dB(약 20%) 이상으로 함께 오르는 배수가 현장 표준(기본) "+d.boltAbsW+"개 이상이면 주의, "+d.boltAbsB+"개 이상이면 의심입니다(기준선이 있으면 기준선보다 "+d.boltDW+"개 / "+d.boltDB+"개 늘 때).",
+      frNeigh:"7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 현장 표준(기본) 기준으로 7×−6× 간격이 "+d.nbGapB+" dB 이하로 좁거나 기준선 대비 "+d.nbDB+" dB 이상 줄면 의심(일부 홀 막힘·4~5 kHz 공진), 6×·8×가 7×보다 "+d.nbSymSpan+" dB 안이면서 서로 "+d.nbSym+" dB 안이면 주의(칼날 간격·개별 날 접촉 편차 미세 진동)입니다. 6×·7×가 같이 내려가면 면압·접촉력 부족으로 봅니다."
+    };
+  }
   function saveSettings(){
     var s=settings();
     storeSet("pfa2_settings",{rpm:s.rpm,blades:s.blades,holes:s.holes,hunting:s.hunting,
-      fft:els.fft.value,maxfreq:els.maxfreq.value,auto:s.auto});
+      fft:els.fft.value,maxfreq:els.maxfreq.value,auto:s.auto,
+      startDelay:delaySec()});
   }
   function restoreSettings(){
     var v=storeGet("pfa2_settings"); if(!v) return;
@@ -840,6 +876,11 @@
     if(v.fft) els.fft.value=v.fft;
     if(v.maxfreq) els.maxfreq.value=v.maxfreq;
     if(typeof v.auto==="boolean") els.autoTrack.checked=v.auto;
+    if(els.startDelay && v.startDelay!==undefined && v.startDelay!==null){
+      var sv=String(v.startDelay);
+      var okOpt=Array.prototype.some.call(els.startDelay.options,function(o){ return o.value===sv; });
+      els.startDelay.value=okOpt?sv:"3";
+    }
   }
   function saveThresholds(){ var t=thresholds(); t.ver=4; storeSet("pfa2_thresholds",t); }
   function saveSens(){ if(els.sens) storeSet("pfa2_sens", els.sens.value); }
@@ -932,11 +973,12 @@
       drawSpecgram(true); drawUnitTrend();
       // 직전 측정 결과(또는 복원된 화면)가 있으면 점검 행을 지우지 않는다.
       if(!lastFrame){
-        refRow("frCav","idle","측정 대기","300–2,000Hz 광대역이 통째로 올라오면 공정수·유압 펌프 캐비테이션·공기 혼입으로 봅니다(문헌 광대역 300~3,000Hz).");
-        refRow("frSide","idle","측정 대기","BPF±1×RSF 측대역이 BPF 본체 대비 −10dB 이내로 올라오면 칼날 일부 이빠짐·편마모·헤드 유격/고착·커터 축 편심으로 봅니다.");
-        refRow("frAlign","idle","측정 대기","2×RSF가 1×RSF 대비 −6dB(약 50%) 이상이면 주의, 1×보다 크면(+3.5dB, 150%↑) 강한 정렬 불량으로 봅니다(SKF 비율 기준).");
-        refRow("frBolt","idle","측정 대기","2·3·4·5×RSF 중 3개 이상이 1×RSF 대비 −14dB(약 20%) 이상으로 함께 오르면 볼트·베이스 풀림으로 봅니다.");
-        refRow("frNeigh","idle","측정 대기","7× 양옆 (n−1)×·(n+1)×의 크기를 비교합니다. 6×·7×가 같이 내려가면 면압·접촉력 부족, 7× 유지에 6×만 상승(7×−6× 축소)이면 일부 홀 막힘·4~5 kHz 공진, 6×·8×가 대칭으로 오르면 칼날 간격·개별 날 접촉 편차(미세 진동)로 봅니다.");
+        var rw=refIdleWhy();
+        refRow("frCav","idle","측정 대기",rw.frCav);
+        refRow("frSide","idle","측정 대기",rw.frSide);
+        refRow("frAlign","idle","측정 대기",rw.frAlign);
+        refRow("frBolt","idle","측정 대기",rw.frBolt);
+        refRow("frNeigh","idle","측정 대기",rw.frNeigh);
         els.kNeigh.textContent="—"; els.kNeighS.textContent="측정 대기";
         els.refSumBadge.className="sumbadge idle"; els.refSumBadge.textContent="대기";
         resetSummary();
@@ -1581,6 +1623,28 @@
     var d147=r2N.bandDb-rN.bandDb;
     var nowMs=performance.now();
     var dt=lastFrameAt?Math.min(1000, nowMs-lastFrameAt):0; lastFrameAt=nowMs;
+    // 파일 분석 — 설정한 앞 N초(기본 3초)는 acc·0.5초 창·붕괴 횟수·최종 판정 집계에서 제외한다.
+    // 재생·스펙트로그램·시간 추이는 처음부터 이어지고, 집계만 N초 뒤부터 시작한다.
+    var warmMs=fileWarmupMs();
+    var elNow=elapsedBefore+(nowMs-startAt);
+    if(warmMs>0 && elNow<warmMs){
+      if(elNow>800) pushTrend(nowMs, r1.bandDb, rN.bandDb, r2N.bandDb);
+      var remainMs=warmMs-elNow;
+      els.verdict.className="verdict";
+      els.vBig.textContent="초반 "+fmt(warmMs/1000,0)+"초 집계 제외 중";
+      els.vSmall.textContent="앞 "+fmt(warmMs/1000,0)+"초는 판정 집계에서 빼고 "+fmt(remainMs/1000,1)+"초 뒤부터 집계합니다 — 현재 "+s.n+"×−1× "+signed(gap,1)+" dB · "+s.m+"×−"+s.n+"× "+signed(d147,1)+" dB";
+      els.vSmall.className="vline wrap";
+      els.vGap7.textContent="현재 "+s.n+"×−1× "+signed(gap,1);
+      els.vGap7.className=gap>=thresholds().margin?"ok":(gap>riskDb()?"warn":"bad");
+      els.vGap14.textContent="현재 "+s.m+"×−"+s.n+"× "+signed(d147,1);
+      els.vGap14.className=(d147>0||d147>-3)?"warn":"ok";
+      if(!lastStatusAt || nowMs-lastStatusAt>250){
+        lastStatusAt=nowMs;
+        setStatus("파일 분석 중 ("+(fileLoopOn?"무음 반복":"1회 재생")+") — "+(fileName||"")+" · 초반 "+fmt(warmMs/1000,0)+"초 집계 제외 중... ("+fmt(remainMs/1000,1)+"초 남음 · "+mmss(elNow)+")", true);
+      }
+      renderLevel();
+      return;
+    }
 
     var zoneRaw=zoneOf(rN, r1, r2N, s);
     // 상한 판정('면압 과다'·'강한 신호 · 확인')은 마모 추세 판정이라 최근 10초 중 60% 이상 지속될 때만 구간으로 인정한다(단발 SNR 스파이크 무시).
@@ -1625,10 +1689,10 @@
     els.kRank7S.innerHTML="SNR "+fmt(rN.snr,1)+"dB"+(rN.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
     els.kRank14.textContent=r2N.rank+"위";
     els.kRank14S.innerHTML="SNR "+fmt(r2N.snr,1)+"dB"+(r2N.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
-    // 상단 콤팩트 요약 (7×−1× / 14×−7×)
-    els.vGap7.textContent=s.n+"×−1× "+signed(gap,1);
+    // 상단 콤팩트 요약 (7×−1× / 14×−7×) — 실시간 측정 중에는 순간값이므로 ‘현재’ 라벨
+    els.vGap7.textContent="현재 "+s.n+"×−1× "+signed(gap,1);
     els.vGap7.className=gap>=thresholds().margin?"ok":(gap>riskDb()?"warn":"bad");
-    els.vGap14.textContent=s.m+"×−"+s.n+"× "+signed(d147,1);
+    els.vGap14.textContent="현재 "+s.m+"×−"+s.n+"× "+signed(d147,1);
     els.vGap14.className=(d147>0||d147>-3)?"warn":"ok";
     // 카드 4: 추적 RPM
     if(res.eff.off){
@@ -1720,7 +1784,7 @@
       sym: acc.sumSymN?acc.sumSym/acc.sumSymN:NaN, symCur: symc,
       r31: acc.sumR31N?acc.sumR31/acc.sumR31N:NaN, r31Cur: r31c,
       p14: acc.c14?acc.c14le1/acc.c14*100:null, hasP14: acc.c14>0, n14: acc.c14,
-      dip0Cnt: acc.dip0Cnt||0, dipRiskCnt: acc.dipRiskCnt||0, dip0Ms: acc.dip0Ms||0, dipRiskMs: acc.dipRiskMs||0, elapsedMs: elapsedNow
+      dip0Cnt: acc.dip0Cnt||0, dipRiskCnt: acc.dipRiskCnt||0, dip0Ms: acc.dip0Ms||0, dipRiskMs: acc.dipRiskMs||0, elapsedMs: Math.max(1, elapsedNow-(warmMs>0?Math.min(elapsedNow,warmMs):0))
     };
     lastFrame.sumVals=sumVals;
     renderSummary(sumVals, s, zone);
@@ -1814,10 +1878,12 @@
     var zone=zoneOf({bandDb:lastFrame.bandN, snr:lastFrame.snrN}, {bandDb:lastFrame.band1},
                     {bandDb:lastFrame.band2N, snr:lastFrame.snr2N}, s);
     lastFrame.zone=zone;
-    els.vGap7.textContent=n+"×−1× "+signed(gap,1);
-    els.vGap7.className=gap>=th.margin?"ok":(gap>risk?"warn":"bad");
-    els.vGap14.textContent=m+"×−"+n+"× "+signed(d147,1);
-    els.vGap14.className=(d147>0||d147>-3)?"warn":"ok";
+    // 정지 상태 재판정 — 상단 숫자도 본문·종합 판단과 같은 전체 누적 평균으로 ‘평균’ 라벨과 함께 표시
+    var gapAvg=acc.gapDb/acc.n, d147Avg=acc.d147/acc.n;
+    els.vGap7.textContent="평균 "+n+"×−1× "+signed(gapAvg,1);
+    els.vGap7.className=gapAvg>=th.margin?"ok":(gapAvg>risk?"warn":"bad");
+    els.vGap14.textContent="평균 "+m+"×−"+n+"× "+signed(d147Avg,1);
+    els.vGap14.className=(d147Avg>0||d147Avg>-3)?"warn":"ok";
     els.kGap.textContent=signed(gap,1)+" dB";
     els.kGapS.innerHTML="1× "+fmt(lastFrame.band1,1)+"dB · 평균 "+signed(acc.gapDb/acc.n,1)+"dB";
     els.k147.textContent=signed(d147,1)+" dB";
@@ -1929,6 +1995,15 @@
     if(u.verdict && typeof u.verdict.c==="string") els.verdict.className=u.verdict.c;
     applyEl(els.vBig,u.big); applyEl(els.vSmall,u.line);
     applyEl(els.vGap7,u.vGap7); applyEl(els.vGap14,u.vGap14);
+    // 직전 측정 유지 상태 — 상단 숫자는 본문·종합 판단과 같은 전체 누적 평균으로 ‘평균’ 라벨과 함께 맞춘다.
+    if(acc && acc.n){
+      var sn=(lastFrame&&lastFrame.n)||settings().n, sm=(lastFrame&&lastFrame.m)||settings().m, thR=thresholds();
+      var gA=acc.gapDb/acc.n, dA=acc.d147/acc.n;
+      els.vGap7.textContent="평균 "+sn+"×−1× "+signed(gA,1);
+      els.vGap7.className=gA>=thR.margin?"ok":(gA>riskDb(thR)?"warn":"bad");
+      els.vGap14.textContent="평균 "+sm+"×−"+sn+"× "+signed(dA,1);
+      els.vGap14.className=(dA>0||dA>-3)?"warn":"ok";
+    }
     applyEl(els.kGap,u.kGap); applyEl(els.kGapS,u.kGapS); applyEl(els.k147,u.k147); applyEl(els.k147S,u.k147S);
     applyEl(els.kRank7,u.kRank7); applyEl(els.kRank7S,u.kRank7S); applyEl(els.kRank14,u.kRank14); applyEl(els.kRank14S,u.kRank14S);
     applyEl(els.kRpm,u.kRpm); applyEl(els.kRpmS,u.kRpmS); applyEl(els.kRes,u.kRes); applyEl(els.kResS,u.kResS);
@@ -2045,9 +2120,44 @@
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
     var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-    var padL=27,padR=30,padT=9,padB=14, plotW=W-padL-padR, plotH=H-padT-padB;
-    if(plotW<24||plotH<24) return;
     var th=thresholds(), mrg=th.margin, risk=riskDb(th), overGap=th.overGap;
+    // 기준선 라벨은 차트 위 별도 띠에 어두운 반투명 알약(pill)으로 배치해 7×·14× 선과 겹치지 않게 한다.
+    g.font="9px ui-monospace,monospace";
+    var legItems=[
+      {t:"1×+"+fmt(mrg,1)+"dB 착지대", c:"rgba(251,191,36,0.95)", b:"rgba(251,191,36,0.55)"},
+      {t:"1×+"+fmt(risk,1)+"dB 이하 위험", c:"rgba(248,113,113,0.95)", b:"rgba(248,113,113,0.55)"},
+      {t:"1×+"+fmt(overGap,1)+"dB 과다 상한", c:"rgba(248,113,113,0.8)", b:"rgba(248,113,113,0.4)"}
+    ];
+    var legRows=[], legCur=[], legW=0, legMaxW=W-12, legX0=6;
+    legItems.forEach(function(it){
+      var tw=g.measureText(it.t).width+8;
+      if(legCur.length && legW+4+tw>legMaxW){ legRows.push(legCur); legCur=[]; legW=0; }
+      legCur.push({it:it, w:tw, x:legW?legW+4:0});
+      legW+=(legW?4:0)+tw;
+    });
+    if(legCur.length) legRows.push(legCur);
+    var pillH=14, rowGap=2, legTop=3, nLegRows=Math.max(1, legRows.length);
+    var padL=27,padR=30,padB=14,padT=legTop+nLegRows*(pillH+rowGap)+1;
+    var plotW=W-padL-padR, plotH=H-padT-padB;
+    if(plotW<24||plotH<24) return;
+    function pill(x,y,w,h,r){
+      g.beginPath();
+      g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+      g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+      g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+    }
+    g.textBaseline="middle"; g.textAlign="left"; g.lineWidth=1;
+    legRows.forEach(function(row,ri){
+      var ry=legTop+ri*(pillH+rowGap);
+      row.forEach(function(cell){
+        var rx=legX0+cell.x;
+        g.fillStyle="rgba(8,16,38,0.88)"; pill(rx,ry,cell.w,pillH,5); g.fill();
+        g.strokeStyle=cell.it.b; pill(rx+0.5,ry+0.5,cell.w-1,pillH-1,4.5); g.stroke();
+        g.fillStyle=cell.it.c; g.fillText(cell.it.t, rx+4, ry+pillH/2+0.5);
+      });
+    });
+    g.textBaseline="alphabetic";
     var pts=trendBuf;
     var t1=pts.length?pts[pts.length-1].t:0;
     if(nowMs) t1=Math.max(t1, nowMs);
@@ -2104,12 +2214,6 @@
     line("l1","#7dd3fc",1.4,[5,3]);
     line("l7","#fbbf24",2);
     line("l14","#f87171",2);
-    var refY=y(pts[0].l1+mrg);
-    g.font="9px ui-monospace,monospace"; g.textAlign="left"; g.fillStyle="rgba(251,191,36,0.85)";
-    g.fillText("1×+"+fmt(mrg,1)+"dB 착지대", padL+3, padT+24);
-    g.fillStyle="rgba(248,113,113,0.85)";
-    g.fillText("1×+"+fmt(risk,1)+"dB 이하 위험", padL+3, padT+36);
-    if(upIn){ g.fillStyle="rgba(248,113,113,0.65)"; g.fillText("1×+"+fmt(overGap,1)+"dB 과다 상한", padL+3, padT+48); }
     // 오른쪽 현재값
     var last=pts[pts.length-1], used=[];
     [["l7","#fbbf24"],["l14","#f87171"],["l1","#7dd3fc"]].forEach(function(it){
@@ -2748,6 +2852,7 @@
   function begin(m, label){
     mode=m; running=true; startAt=performance.now(); elapsedBefore=0; resetAcc();
     specInit(m);
+    resetSummary();
     if(m==="file") renderMicState("file");
     els.btnStop.disabled=false; els.btnMic.disabled=true;
     setStatus(label, true);
@@ -2801,6 +2906,8 @@
   /* ---------- 최종 판정 · 이력 ---------- */
   function finalJudge(){
     if(!acc || acc.n===0){
+      els.vGap7.textContent="평균 7×−1× —"; els.vGap7.className="";
+      els.vGap14.textContent="평균 14×−7× —"; els.vGap14.className="";
       setVerdict("", "측정 데이터 없음", "분석을 먼저 실행한 뒤 중지하세요.");
       return null;
     }
@@ -2817,16 +2924,23 @@
     var totalMs=(acc.zoneMs.over||0)+(acc.zoneMs.strong||0)+(acc.zoneMs.risk||0)+(acc.zoneMs.ok||0)+(acc.zoneMs.caution||0)+(acc.zoneMs.lack||0);
     var pct=function(z){ return totalMs>0?fmt((acc.zoneMs[z]||0)/totalMs*100,0):"0"; };
     var dip0=(acc.dip0Cnt||0), dipR=(acc.dipRiskCnt||0), dip0ms=(acc.dip0Ms||0), dipRms=(acc.dipRiskMs||0);
-    var elMs=Math.max(1, elapsedBefore);
+    var warmExcl=(mode==="file") ? Math.min(elapsedBefore, fileWarmupMs()) : 0;
+    var elMs=Math.max(1, elapsedBefore-warmExcl);
     var dipPct=function(ms){ return fmt(ms/elMs*100,0); };
     var detail="평균 "+n+"× 순위 "+fmt(acc.rankN/acc.n,2)+" · "+n+"× SNR "+fmt(acc.snrN/acc.n,1)+"dB · "+n+"×−1× 차이 "+signed(acc.gapDb/acc.n,1)+
-      "dB · "+m+"×−"+n+"× 차이 "+signed(acc.d147/acc.n,1)+"dB · 구간 비율 과다 "+pct("over")+"% / 강함 "+pct("strong")+"% / 적정 "+pct("ok")+"% / 주의 "+pct("caution")+"% / 위험 "+pct("risk")+"% / 부족 "+pct("lack")+"% · 측정 "+mmss(elapsedBefore)+
+      "dB · "+m+"×−"+n+"× 차이 "+signed(acc.d147/acc.n,1)+"dB · 구간 비율 과다 "+pct("over")+"% / 강함 "+pct("strong")+"% / 적정 "+pct("ok")+"% / 주의 "+pct("caution")+"% / 위험 "+pct("risk")+"% / 부족 "+pct("lack")+"% · 측정 "+mmss(elapsedBefore)+(warmExcl>0?"(초반 "+fmt(warmExcl/1000,0)+"초 집계 제외)":"")+
       " · 0.5초 붕괴 0dB↓ "+dip0+"회("+fmt(dip0ms/1000,1)+"초·"+dipPct(dip0ms)+"%) · 위험선↓ "+dipR+"회("+fmt(dipRms/1000,1)+"초·"+dipPct(dipRms)+"%)";
     if(baseline && !baselineMismatch()){
       detail+=" · 기준선 대비 "+n+"× 대역 "+signed(acc.bandN/acc.n-baseline.bandN,1)+"dB, "+m+"× 대역 "+signed(acc.band2N/acc.n-baseline.band2N,1)+"dB";
     }
     if(wearActive) detail+=" · 보조 경고: 접촉 약화·마모 의심 (기준선 대비 하한 이상 하락 10초 지속)";
     setVerdict(zi.cls, "최종: "+zi.short, detail, true);
+    // 측정 종료 — 상단 숫자를 전체 누적 평균(‘평균’ 라벨)으로 바꿔 본문·종합 판단 큰 숫자와 일치시킨다.
+    var gapAvg=acc.gapDb/acc.n, d147Avg=acc.d147/acc.n;
+    els.vGap7.textContent="평균 "+n+"×−1× "+signed(gapAvg,1);
+    els.vGap7.className=gapAvg>=thresholds().margin?"ok":(gapAvg>riskDb()?"warn":"bad");
+    els.vGap14.textContent="평균 "+m+"×−"+n+"× "+signed(d147Avg,1);
+    els.vGap14.className=(d147Avg>0||d147Avg>-3)?"warn":"ok";
 
     var au=ensureActiveUnit(); renderUnitUI();
     var rec={
@@ -2929,6 +3043,59 @@
   }
 
   /* ---------- 이벤트 ---------- */
+  // 마이크 시작 전 카운트다운(시작 대기/초반 무시 초) — 스트림·권한은 바로 열고, 0이 되면 그때부터 집계를 시작한다.
+  function snapVerdict(){
+    cdSnap={vc:els.verdict.className, big:els.vBig.textContent, small:els.vSmall.textContent, smallCls:els.vSmall.className,
+      g7:els.vGap7.textContent, g7c:els.vGap7.className, g14:els.vGap14.textContent, g14c:els.vGap14.className,
+      dip:els.vDip.textContent, dipc:els.vDip.className};
+  }
+  function restoreVerdictSnap(){
+    if(!cdSnap) return;
+    els.verdict.className=cdSnap.vc; els.vBig.textContent=cdSnap.big; els.vSmall.textContent=cdSnap.small; els.vSmall.className=cdSnap.smallCls;
+    els.vGap7.textContent=cdSnap.g7; els.vGap7.className=cdSnap.g7c;
+    els.vGap14.textContent=cdSnap.g14; els.vGap14.className=cdSnap.g14c;
+    els.vDip.textContent=cdSnap.dip; els.vDip.className=cdSnap.dipc;
+    cdSnap=null;
+  }
+  function clearCountdown(){
+    counting=false; countdownLeft=0;
+    if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; }
+  }
+  function startCountdown(sec){
+    clearCountdown();
+    snapVerdict();
+    counting=true; countdownLeft=sec;
+    els.btnStop.disabled=false; els.btnMic.disabled=true;
+    var tick=function(){
+      if(!counting) return;
+      if(countdownLeft<=0){
+        clearCountdown();
+        begin("mic","마이크 실시간 분석 중");
+        return;
+      }
+      var nCnt=countdownLeft;
+      els.verdict.className="verdict count";
+      els.vBig.textContent="⏳ "+nCnt+"초 후 시작";
+      els.vSmall.textContent="마이크 준비 완료 — 카운트다운이 0이 되면 FFT·집계·스펙트로그램·시간 추이를 시작합니다. ■ 중지로 취소할 수 있습니다.";
+      els.vSmall.className="vline wrap";
+      els.vGap7.textContent="현재 7×−1× —"; els.vGap7.className="";
+      els.vGap14.textContent="현재 14×−7× —"; els.vGap14.className="";
+      els.vDip.className="vdip idle"; els.vDip.textContent="0dB↓ —회 · 위험선↓ —회";
+      setStatus("⏳ "+nCnt+"초 후 측정 시작 — ■ 중지로 취소", true);
+      countdownLeft--;
+    };
+    tick();
+    countdownTimer=setInterval(tick, 1000);
+  }
+  function cancelCountdown(){
+    if(!counting) return;
+    clearCountdown();
+    stopSource(); releaseWakeLock();
+    els.btnStop.disabled=true; els.btnMic.disabled=false;
+    restoreVerdictSnap();
+    setStatus("측정 시작을 취소했습니다.", false);
+  }
+
   els.btnMic.addEventListener("click", function(){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       setStatus("이 환경에서는 마이크를 쓸 수 없습니다. https 또는 localhost에서만 허용될 수 있습니다. 파일 분석을 이용하세요.", false);
@@ -2943,7 +3110,9 @@
       source=ctx.createMediaStreamSource(st);
       source.connect(analyser); source.connect(sbAnalyser);
       renderMicState("mic", st);
-      begin("mic","마이크 실시간 분석 중");
+      var dly=delaySec();
+      if(dly>0) startCountdown(dly);
+      else begin("mic","마이크 실시간 분석 중");
     }).catch(function(err){
       els.btnMic.disabled=false;
       setStatus("마이크를 열지 못했습니다 ("+(err&&err.name?err.name:err)+"). https/localhost 환경과 권한을 확인하세요. 파일 분석은 오프라인에서도 됩니다.", false);
@@ -2953,6 +3122,7 @@
   els.file.addEventListener("change", function(){
     var f=els.file.files && els.file.files[0];
     if(!f) return;
+    if(counting){ clearCountdown(); els.btnStop.disabled=true; els.btnMic.disabled=false; stopSource(); restoreVerdictSnap(); }
     fileName=f.name;
     setStatus("파일 디코딩 중: "+fileName, false);
     f.arrayBuffer().then(function(buf){
@@ -2977,6 +3147,7 @@
   });
 
   els.btnStop.addEventListener("click", function(){
+    if(counting){ cancelCountdown(); return; }
     if(!running) return;
     finishRun("측정 종료");
   });
@@ -3125,6 +3296,7 @@
     $(id).addEventListener("change", function(){ saveThresholds(); renderDerived(true); rejudge(); drawTrend(0); drawUnitTrend(); });
   });
   if(els.sens) els.sens.addEventListener("change", function(){ saveSens(); if(!running) rejudge(); });
+  if(els.startDelay) els.startDelay.addEventListener("change", function(){ saveSettings(); });
   if(els.lineMemo){
     els.lineMemo.addEventListener("input", function(){ storeSet("pfa2_line_memo", els.lineMemo.value.trim()); });
     els.lineMemo.addEventListener("change", function(){ storeSet("pfa2_line_memo", els.lineMemo.value.trim()); });
