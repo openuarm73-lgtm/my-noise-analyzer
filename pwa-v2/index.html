@@ -1688,7 +1688,7 @@
     els.kRank7.textContent=rN.rank+"위";
     els.kRank7S.innerHTML="SNR "+fmt(rN.snr,1)+"dB"+(rN.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
     els.kRank14.textContent=r2N.rank+"위";
-    els.kRank14S.innerHTML="SNR "+fmt(r2N.snr,1)+"dB"+(r2N.snr>thresholds().danger?' <span class="b">임계 초과</span>':'');
+    els.kRank14S.innerHTML="SNR "+fmt(r2N.snr,1)+"dB"+((d147>0&&r2N.snr>thresholds().danger)?' <span class="b">임계 초과</span>':'');
     // 상단 콤팩트 요약 (7×−1× / 14×−7×) — 실시간 측정 중에는 순간값이므로 ‘현재’ 라벨
     els.vGap7.textContent="현재 "+s.n+"×−1× "+signed(gap,1);
     els.vGap7.className=gap>=thresholds().margin?"ok":(gap>riskDb()?"warn":"bad");
@@ -1718,7 +1718,7 @@
     if(sideValid){
       var as=dt>0?(1-Math.exp(-dt/1000)):1;
       sideEma=(sideEma===null)?sbRatio:sideEma+as*(sbRatio-sideEma);
-      acc.sbRatio+=sbRatio;
+      acc.sbRatio+=sbRatio; acc.sbRatioN=(acc.sbRatioN||0)+1;
     }
     els.kCav.textContent=fmt(res.cav.db,1)+" dB";
     els.kCavS.innerHTML="측대역 "+(sideValid&&sideEma!==null?signed(sideEma,1)+"dB":"—")+" · 캐비 300–2k";
@@ -1891,7 +1891,7 @@
     els.kRank7.textContent=lastFrame.rankN+"위";
     els.kRank7S.innerHTML="SNR "+fmt(lastFrame.snrN,1)+"dB"+(lastFrame.snrN>th.danger?' <span class="b">임계 초과</span>':'');
     els.kRank14.textContent=lastFrame.rank2N+"위";
-    els.kRank14S.innerHTML="SNR "+fmt(lastFrame.snr2N,1)+"dB"+(lastFrame.snr2N>th.danger?' <span class="b">임계 초과</span>':'');
+    els.kRank14S.innerHTML="SNR "+fmt(lastFrame.snr2N,1)+"dB"+((d147>0&&lastFrame.snr2N>th.danger)?' <span class="b">임계 초과</span>':'');
     var zi=zoneInfo(zone, s);
     setVerdict(zi.cls, "최종: "+zi.short,
       "현재 설정으로 다시 판정 — "+n+"×−1× "+signed(gap,1)+"dB (여유 "+fmt(th.margin,1)+"dB · 위험 ≤"+fmt(risk,1)+"dB · 과다 상한 "+fmt(th.overGap,1)+"dB) · "+n+"× SNR "+fmt(lastFrame.snrN,1)+
@@ -1989,6 +1989,7 @@
     if(!acc.zoneMs) acc.zoneMs={};
     ["over","strong","risk","ok","caution","lack"].forEach(function(z){ if(typeof acc.zoneMs[z]!=="number") acc.zoneMs[z]=0; });
     ["dip0Cnt","dipRiskCnt","dip0Ms","dipRiskMs"].forEach(function(k){ if(typeof acc[k]!=="number") acc[k]=0; });
+    if(typeof acc.sbRatioN!=="number") acc.sbRatioN=0;
     if(typeof acc.dipBelow0!=="boolean") acc.dipBelow0=false;
     if(typeof acc.dipBelowRisk!=="boolean") acc.dipBelowRisk=false;
     var u=d.ui||{};
@@ -2687,8 +2688,24 @@
     var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
     var rows=unitTrendRows(); unitTrendPts=rows; unitTrendGeom=null;
     if(unitTrendCursor>=rows.length) unitTrendCursor=-1;
-    var padL=30, padR=34, padT=10, padB=17;
-    if(W<430){ padL=26; padR=30; padT=8; padB=15; }
+    var th=thresholds(), mrg=th.margin, risk=riskDb(th);
+    // 기준선 라벨은 차트 위 별도 띠에 어두운 반투명 알약(pill)으로 배치해 추이선·데이터 점과 겹치지 않게 한다(시간 추이 차트와 같은 방식).
+    g.font="9px ui-monospace,monospace";
+    var legItems=[
+      {t:"주의 +"+fmt(mrg,1), c:"rgba(251,191,36,0.95)", b:"rgba(251,191,36,0.55)"},
+      {t:"위험 +"+fmt(risk,1), c:"rgba(248,113,113,0.95)", b:"rgba(248,113,113,0.55)"}
+    ];
+    var legRowsL=[], legCurL=[], legW=0, legMaxW=W-12, legX0=6;
+    legItems.forEach(function(it){
+      var tw=g.measureText(it.t).width+8;
+      if(legCurL.length && legW+4+tw>legMaxW){ legRowsL.push(legCurL); legCurL=[]; legW=0; }
+      legCurL.push({it:it, w:tw, x:legW?legW+4:0});
+      legW+=(legW?4:0)+tw;
+    });
+    if(legCurL.length) legRowsL.push(legCurL);
+    var pillH=14, rowGap=2, legTop=3, nLegRows=Math.max(1, legRowsL.length);
+    var padL=30, padR=34, padB=17, padT=legTop+nLegRows*(pillH+rowGap)+1;
+    if(W<430){ padL=26; padR=30; padB=15; }
     var plotW=W-padL-padR, plotH=H-padT-padB;
     if(plotW<30||plotH<30) return;
     var f=(els.unitTrendFilter && els.unitTrendFilter.value)||"all";
@@ -2701,7 +2718,6 @@
       if(els.unitTrendReadout) els.unitTrendReadout.textContent="측정을 마치면 기록이 날짜 순으로 쌓이고, 2건 이상이면 추이선이 그려집니다.";
       return;
     }
-    var th=thresholds(), mrg=th.margin, risk=riskDb(th);
     var vals=[mrg, risk];
     rows.forEach(function(r){ var a=toNum(r.gap), b=toNum(r.g76), c=toNum(r.g31); if(isFinite(a)) vals.push(a); if(isFinite(b)) vals.push(b); if(isFinite(c)) vals.push(c); });
     var lo=Math.min.apply(null, vals), hi=Math.max.apply(null, vals);
@@ -2732,9 +2748,25 @@
     g.beginPath(); g.moveTo(padL,yyM); g.lineTo(padL+plotW,yyM); g.stroke();
     g.strokeStyle="rgba(248,113,113,0.8)";
     g.beginPath(); g.moveTo(padL,yyR); g.lineTo(padL+plotW,yyR); g.stroke(); g.setLineDash([]);
-    g.font="9px ui-monospace,monospace"; g.textAlign="left";
-    g.fillStyle="#fbbf24"; g.fillText("주의 +"+fmt(mrg,1), padL+3, (yyM-3<padT+9)?yyM+10:yyM-3);
-    g.fillStyle="#f87171"; g.fillText("위험 +"+fmt(risk,1), padL+3, yyR+10);
+    // 기준선 라벨(주의·위험)은 위쪽 알약 범례로 대신하고, 차트 안에는 점선만 긋는다.
+    function pill(x,y,w,h,r){
+      g.beginPath();
+      g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+      g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+      g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+    }
+    g.textBaseline="middle"; g.textAlign="left"; g.lineWidth=1;
+    legRowsL.forEach(function(row,ri){
+      var ry=legTop+ri*(pillH+rowGap);
+      row.forEach(function(cell){
+        var rx=legX0+cell.x;
+        g.fillStyle="rgba(8,16,38,0.88)"; pill(rx,ry,cell.w,pillH,5); g.fill();
+        g.strokeStyle=cell.it.b; pill(rx+0.5,ry+0.5,cell.w-1,pillH-1,4.5); g.stroke();
+        g.fillStyle=cell.it.c; g.fillText(cell.it.t, rx+4, ry+pillH/2+0.5);
+      });
+    });
+    g.textBaseline="alphabetic";
     function series(key, color, width, dash){
       g.strokeStyle=color; g.lineWidth=width; g.setLineDash(dash||[]); g.lineJoin="round";
       g.beginPath();
@@ -2819,7 +2851,7 @@
     return ctx;
   }
   function resetAcc(){
-    acc={n:0,rankN:0,rank2N:0,snrN:0,snr2N:0,bandN:0,band2N:0,band1:0,gapDb:0,d147:0,res:0,cav:0,sbRatio:0,
+    acc={n:0,rankN:0,rank2N:0,snrN:0,snr2N:0,bandN:0,band2N:0,band1:0,gapDb:0,d147:0,res:0,cav:0,sbRatio:0,sbRatioN:0,
          sumG76:0,sumG76N:0,sumSym:0,sumSymN:0,sumR31:0,sumR31N:0,c14:0,c14le1:0,shortMin:null,
          dip0Cnt:0,dipRiskCnt:0,dip0Ms:0,dipRiskMs:0,dipBelow0:false,dipBelowRisk:false,
          zoneMs:{over:0,strong:0,risk:0,ok:0,caution:0,lack:0}};
@@ -2950,9 +2982,9 @@
       rpmIn:s.rpm, rpmTrack:lastFrame?lastFrame.rpm:null, blades:s.blades, holes:s.holes, n:s.n,
       zone:zi.short, gap:acc.gapDb/acc.n, d147:acc.d147/acc.n,
       snrN:acc.snrN/acc.n, snr2N:acc.snr2N/acc.n,
-      res:acc.res/acc.n, cav:acc.cav/acc.n, sb:acc.sbRatio/acc.n,
-      g76:(lastFrame&&lastFrame.refRaw&&isFinite(lastFrame.refRaw.g76))?lastFrame.refRaw.g76:null,
-      sym68:(lastFrame&&lastFrame.refRaw&&isFinite(lastFrame.refRaw.sym))?lastFrame.refRaw.sym:null,
+      res:acc.res/acc.n, cav:acc.cav/acc.n, sb:(acc.sbRatioN>0)?acc.sbRatio/acc.sbRatioN:null,
+      g76:acc.sumG76N?acc.sumG76/acc.sumG76N:null,
+      sym68:acc.sumSymN?acc.sumSym/acc.sumSymN:null,
       g31:(acc.sumR31N?acc.sumR31/acc.sumR31N:null),
       p14le1:(acc.c14?acc.c14le1/acc.c14*100:null),
       sum:(lastFrame&&lastFrame.sumVals)?summaryJudge(lastFrame.sumVals, s, zone, (baseline&&!baselineMismatch())?baseline:null).line:null,
@@ -3192,8 +3224,8 @@
                sideRatio:(rr.sideValid&&isFinite(rr.sideRatio))?rr.sideRatio:null,
                a2:(rr.live1&&rr.live2&&isFinite(rr.a2))?rr.a2:null,
                hits:rr.live1?rr.hits:null,
-               gap76:isFinite(rr.g76)?rr.g76:null,
-               sym68:isFinite(rr.sym)?rr.sym:null,
+               gap76:(acc.sumG76N?acc.sumG76/acc.sumG76N:null),
+               sym68:(acc.sumSymN?acc.sumSym/acc.sumSymN:null),
                r31:(acc.sumR31N?acc.sumR31/acc.sumR31N:null),
                p14le1:(acc.c14?acc.c14le1/acc.c14*100:null) };
     var u=ensureActiveUnit();
@@ -3306,8 +3338,8 @@
     $(id).addEventListener("change", function(){ saveSettings(); renderDerived(); markPreset(); rejudge(); });
   });
   els.autoTrack.addEventListener("change", function(){ saveSettings(); renderDerived(); });
-  els.bands.addEventListener("change", function(){ if(!running) drawSpectrum(null, settings(), null); });
-  window.addEventListener("resize", function(){ if(!running){ drawSpectrum(null, settings(), null); drawTrend(0); } drawSpecgram(true); drawUnitTrend(); });
+  els.bands.addEventListener("change", function(){ if(!running) drawSpectrum(freqData?{}:null, settings(), lastEff); });
+  window.addEventListener("resize", function(){ if(!running){ drawSpectrum(freqData?{}:null, settings(), lastEff); drawTrend(0); } drawSpecgram(true); drawUnitTrend(); });
 
   /* ---------- 초기화 ---------- */
   restoreSettings();
