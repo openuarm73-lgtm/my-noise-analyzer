@@ -722,6 +722,9 @@
   var trackedBpf=0;
   var emaSpec=null, emaSpecT=0;   // 자동 추적용 시간 평균 파워 스펙트럼(약 1.2초)
   var TRACK_TAU=1200;
+  var TRACK_HOLD_MS=150;          // 무거운 40단계 콤 탐색 간격(발열·배터리 절감 — 150ms마다 1회만)
+  var trackLastT=0, trackSig="", trackCache=null;   // 마지막 추적 시각·설정 서명·재사용 결과
+  var bandScratch=new Float64Array(1024);   // bandSigPow 측대역 중앙값 선택용 재사용 버퍼(호출마다 배열 할당 제거)
   var bandSm={}, bandSmT=0;       // 배수별 대역 신호·잡음 파워 가중평균(약 1초)
   var BAND_TAU=1000;
   var sideEma=null;               // 측대역 비율 가중평균
@@ -792,6 +795,7 @@
   var specLut8arr=null;
   var specCum=null, specCumN=0;
   var specBufCv=null, specBufCtx=null, specBufImg=null, specBufW=0, specBufH=0;
+  var specMapKey="", specMapJ0=null, specMapJ1=null, specMapFr=null, specMapDark=null;   // 픽셀행→주파수행 매핑 캐시
   var specLastDraw=0, specPtrLast=0, specDrawRaf=0;
   var fileDurMs=0;
 
@@ -1042,26 +1046,47 @@
     var gmed=all.length?all[Math.floor(all.length/2)]:med;
     return {db:10*Math.log10(Math.max(sum,1e-12)), med:med, gmed:gmed, excess:med-gmed, n:arr.length};
   }
+  // 재사용 버퍼의 [0,len) 구간에서 k번째 작은 값 선택 — 정렬의 중앙값과 같은 값을 배열 할당 없이 구한다.
+  function kthSmallest(a, len, k){
+    var lo=0, hi=len-1;
+    while(lo<hi){
+      var mid=(lo+hi)>>1, i=lo, j=hi, pv=a[mid], t;
+      while(i<=j){
+        while(a[i]<pv) i++;
+        while(a[j]>pv) j--;
+        if(i<=j){ t=a[i]; a[i]=a[j]; a[j]=t; i++; j--; }
+      }
+      if(k<=j) hi=j;
+      else if(k>=i) lo=i;
+      else return a[k];
+    }
+    return a[k];
+  }
   // 밴드 파워 합(잡음 몫 제외) — 주파수 자동 추적용(빠른 계산)
+  // 측대역 중앙값은 호출마다 새 배열(side=[])을 만들고 정렬하지 않고, 재사용 버퍼(bandScratch)에서 선택한다.
   function bandSigPow(pwArr, binHz, N, f0, hunting){
     var center=f0/binHz, half=Math.max(3, Math.round(f0*hunting/binHz));
     var lo=Math.max(0, Math.floor(center-half)), hi=Math.min(N-1, Math.ceil(center+half));
     var bandPow=0, i;
     for(i=lo;i<=hi;i++) bandPow+=pwArr[i];
-    var nBins=hi-lo+1, sideW=Math.max(12, Math.ceil(half*0.75)), side=[];
-    for(i=lo-sideW;i<lo;i++) if(i>=0) side.push(pwArr[i]);
-    for(i=hi+1;i<=hi+sideW;i++) if(i<N) side.push(pwArr[i]);
-    side.sort(function(a,b){return a-b;});
-    var noisePerBin = side.length? side[Math.floor(side.length/2)] : 0;
+    var nBins=hi-lo+1, sideW=Math.max(12, Math.ceil(half*0.75));
+    var need=sideW*2;
+    if(bandScratch.length<need) bandScratch=new Float64Array(need);
+    var buf=bandScratch, n=0;
+    var a0=lo-sideW; if(a0<0) a0=0;
+    for(i=a0;i<lo;i++) buf[n++]=pwArr[i];
+    var b1=hi+sideW; if(b1>N-1) b1=N-1;
+    for(i=hi+1;i<=b1;i++) buf[n++]=pwArr[i];
+    var noisePerBin = n ? kthSmallest(buf, n, n>>1) : 0;
     return Math.max(bandPow - nBins*noisePerBin, 1e-12);
   }
   // RPM 자동 추적 — 약 1.2초 평균 스펙트럼에서 지배 배수 n×·2n×(예: 7×·14×)가 함께 가장 강한
   // 기본 주파수를 찾는다(comb). 1×BPF 자리에 ±RSF 측대역이 비슷한 세기로 서 있으면 1× 단독 피크는
   // 옮겨 다녀 7× 밴드를 놓치므로, 절삭 고조파를 기준으로 잡는다.
   function trackBpf(s, binHz, N){
-    if(!s.auto){ trackedBpf=0; emaSpec=null; emaSpecT=0; return {bpf:s.bpf, rsf:s.rsf, rpm:s.rpm, locked:false, off:true}; }
-    var now=performance.now();
-    if(!emaSpec || emaSpec.length!==N){ emaSpec=new Float64Array(N); for(var q=0;q<N;q++) emaSpec[q]=pow[q]; emaSpecT=now; }
+    if(!s.auto){ trackedBpf=0; emaSpec=null; emaSpecT=0; trackLastT=0; trackSig=""; trackCache=null; return {bpf:s.bpf, rsf:s.rsf, rpm:s.rpm, locked:false, off:true}; }
+    var now=performance.now(), fresh=false;
+    if(!emaSpec || emaSpec.length!==N){ emaSpec=new Float64Array(N); for(var q=0;q<N;q++) emaSpec[q]=pow[q]; emaSpecT=now; fresh=true; }
     else {
       var a = emaSpecT ? 1-Math.exp(-Math.max(0,now-emaSpecT)/TRACK_TAU) : 1;
       emaSpecT=now;
@@ -1069,6 +1094,12 @@
     }
     var nominal=s.bpf, n=s.n, m=s.m;
     var lo=nominal*0.9, hi=nominal*1.1;
+    // 무거운 40단계 콤 탐색은 150ms에 한 번만 실행하고, 그 사이 프레임은 직전 추적 결과를 재사용한다.
+    // 시작·초기화 직후(fresh)와 RPM·블레이드·홀·헌팅·FFT(해상도)가 바뀐 직후에는 즉시 다시 찾아 초기 고정을 유지한다.
+    var sig=nominal+"|"+n+"|"+m+"|"+s.hunting+"|"+binHz+"|"+N;
+    if(!fresh && trackCache && sig===trackSig && now-trackLastT<TRACK_HOLD_MS) return trackCache;
+    var dt = trackLastT ? now-trackLastT : 0;
+    trackSig=sig; trackLastT=now;
     var step=Math.max(binHz, (hi-lo)/40);
     var bestF=0, bestScore=-1;
     for(var f0=lo; f0<=hi+1e-6; f0+=step){
@@ -1077,7 +1108,8 @@
     }
     if(!isFinite(bestScore) || bestScore<=1e-9 || 10*Math.log10(bestScore)<-100){
       var keep=trackedBpf||nominal;
-      return {bpf:keep, rsf:keep/s.blades, rpm:keep*60/s.blades, locked:false};
+      trackCache={bpf:keep, rsf:keep/s.blades, rpm:keep*60/s.blades, locked:false};
+      return trackCache;
     }
     // n× 피크 위치로 정밀 보정
     var plo=Math.max(1, Math.floor(bestF*n*0.985/binHz)), phi=Math.min(N-2, Math.ceil(bestF*n*1.015/binHz));
@@ -1088,9 +1120,12 @@
     delta=Math.max(-0.5, Math.min(0.5, delta));
     var f=(pk+delta)*binHz/n;
     if(!isFinite(f) || f<lo || f>hi) f=bestF;
-    trackedBpf = trackedBpf ? trackedBpf*0.6+f*0.4 : f;
+    // 프레임마다 0.4씩 섞던 평활 시간상수를 그대로 유지: 경과 시간만큼(기준 16.7ms 프레임) 같은 비율로 섞는다.
+    var mix = dt>0 ? Math.min(1, 1-Math.pow(0.6, dt/16.6667)) : 0.4;
+    trackedBpf = trackedBpf ? trackedBpf*(1-mix)+f*mix : f;
     trackedBpf = Math.min(hi, Math.max(lo, trackedBpf));
-    return {bpf:trackedBpf, rsf:trackedBpf/s.blades, rpm:trackedBpf*60/s.blades, locked:true};
+    trackCache={bpf:trackedBpf, rsf:trackedBpf/s.blades, rpm:trackedBpf*60/s.blades, locked:true};
+    return trackCache;
   }
   // 지배 배수 밴드 레벨·SNR은 순간 변동을 줄이기 위해 약 1초 가중평균(시간 기반)으로 쓴다.
   function smoothBpfRows(res, now){
@@ -2347,18 +2382,25 @@
       specBufCtx=specBufCv.getContext("2d");
       specBufImg=specBufCtx.createImageData(iw, ih);
       specBufW=iw; specBufH=ih;
+      specMapKey="";   // 캔버스 크기가 바뀌면 행 매핑을 다시 계산
     }
     var img=specBufImg, data=img.data, lut=specLut8();
     data.fill(0);
     var cols=specHist, nc=cols.length;
     if(!nc) return;
-    var yj0=new Int16Array(ih), yj1=new Int16Array(ih), yfr=new Float32Array(ih), ydark=new Uint8Array(ih), y;
-    for(y=0;y<ih;y++){
-      var f=fr.lo+(1-(y+0.5)/ih)*(fr.hi-fr.lo);
-      if(f>specSpanHz+1e-6 || f<0){ ydark[y]=1; continue; }
-      var r=f/rowHz, j0=Math.floor(r);
-      if(j0<0) j0=0; if(j0>SPEC_ROWS-1) j0=SPEC_ROWS-1;
-      yj0[y]=j0; yj1[y]=(j0+1>SPEC_ROWS-1)?j0:(j0+1); yfr[y]=Math.max(0, Math.min(1, r-j0));
+    // y(픽셀 높이)→주파수 행 매핑은 크기·주파수 범위(확대/전체)·행 해상도가 바뀔 때만 다시 계산한다.
+    var mapKey=iw+"|"+ih+"|"+fr.lo+"|"+fr.hi+"|"+specSpanHz+"|"+rowHz;
+    var yj0=specMapJ0, yj1=specMapJ1, yfr=specMapFr, ydark=specMapDark, y;
+    if(mapKey!==specMapKey || !yj0 || yj0.length!==ih){
+      yj0=new Int16Array(ih); yj1=new Int16Array(ih); yfr=new Float32Array(ih); ydark=new Uint8Array(ih);
+      for(y=0;y<ih;y++){
+        var f=fr.lo+(1-(y+0.5)/ih)*(fr.hi-fr.lo);
+        if(f>specSpanHz+1e-6 || f<0){ ydark[y]=1; continue; }
+        var r=f/rowHz, j0=Math.floor(r);
+        if(j0<0) j0=0; if(j0>SPEC_ROWS-1) j0=SPEC_ROWS-1;
+        yj0[y]=j0; yj1[y]=(j0+1>SPEC_ROWS-1)?j0:(j0+1); yfr[y]=Math.max(0, Math.min(1, r-j0));
+      }
+      specMapJ0=yj0; specMapJ1=yj1; specMapFr=yfr; specMapDark=ydark; specMapKey=mapKey;
     }
     var first=cols[0].t, lastT=cols[nc-1].t;
     var halfStep=Math.max(specColMs, (tw.t1-tw.t0)/Math.max(1,nc))*0.75;
@@ -2860,6 +2902,7 @@
     wearSince=0; wearActive=false; clipUntil=0; lowSince=0;
     huntBuf=[]; trendBuf=[]; trackedBpf=0; lastFrame=null; lastStatusAt=0;
     emaSpec=null; emaSpecT=0; bandSm={}; bandSmT=0; sideEma=null;
+    trackLastT=0; trackSig=""; trackCache=null;
     refHist={cav:[],side:[],align:[],bolt:[],neigh:[]}; lastRefPush=0;
     els.wearAlert.className="alert wear"; els.wearAlert.innerHTML="";
     els.levelAlert.className="alert level"; els.levelAlert.innerHTML="";
